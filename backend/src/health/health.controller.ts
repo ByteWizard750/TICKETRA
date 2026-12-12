@@ -1,6 +1,7 @@
 import { Controller, Get, ServiceUnavailableException } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ClockService } from '../common/clock/clock.module';
+import { Public } from '../common/decorators/public.decorator';
 import { PrismaService } from '../prisma/prisma.service';
 
 @ApiTags('health')
@@ -11,6 +12,7 @@ export class HealthController {
     private readonly clock: ClockService,
   ) {}
 
+  @Public()
   @Get()
   @ApiOperation({ summary: 'Check API and PostgreSQL health' })
   async check(): Promise<{

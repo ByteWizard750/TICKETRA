@@ -8,10 +8,17 @@ import { configureApp } from '../src/app.setup';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { truncateAllTables } from './utils/db-test.helper';
 
-function signHs256Jwt(payload: Record<string, unknown>, secret: string): string {
-  const header = Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url');
+function signHs256Jwt(
+  payload: Record<string, unknown>,
+  secret: string,
+): string {
+  const header = Buffer.from(
+    JSON.stringify({ alg: 'HS256', typ: 'JWT' }),
+  ).toString('base64url');
   const body = Buffer.from(JSON.stringify(payload)).toString('base64url');
-  const signature = createHmac('sha256', secret).update(`${header}.${body}`).digest('base64url');
+  const signature = createHmac('sha256', secret)
+    .update(`${header}.${body}`)
+    .digest('base64url');
   return `${header}.${body}.${signature}`;
 }
 
@@ -56,9 +63,9 @@ describe('Authentication (M1)', () => {
 
       expect(typeof body.accessToken).toBe('string');
       expect(body.accessToken.length).toBeGreaterThan(20);
+      expect(typeof body.user.id).toBe('string');
       expect(body.user).toEqual(
         expect.objectContaining({
-          id: expect.any(String),
           email: 'alice@example.com',
           name: 'Alice',
           role: 'USER',
@@ -67,26 +74,32 @@ describe('Authentication (M1)', () => {
       expect(body.user.password).toBeUndefined();
       expect(body.user.passwordHash).toBeUndefined();
 
-      const stored = await prisma.user.findUnique({ where: { email: 'alice@example.com' } });
+      const stored = await prisma.user.findUnique({
+        where: { email: 'alice@example.com' },
+      });
       expect(stored).not.toBeNull();
       expect(stored?.passwordHash).not.toBe('StrongPassword123!');
       expect(stored?.passwordHash.startsWith('$2')).toBe(true);
     });
 
     it('never grants ADMIN role from client-supplied role in registration body', async () => {
-      const res = await request(app.getHttpServer()).post('/api/auth/register').send({
-        email: 'escalate@example.com',
-        password: 'StrongPassword123!',
-        name: 'Mallory',
-        role: 'ADMIN',
-      });
+      const res = await request(app.getHttpServer())
+        .post('/api/auth/register')
+        .send({
+          email: 'escalate@example.com',
+          password: 'StrongPassword123!',
+          name: 'Mallory',
+          role: 'ADMIN',
+        });
 
       expect([201, 400]).toContain(res.status);
       if (res.status === 201) {
         const body = res.body as { user: { role: string } };
         expect(body.user.role).toBe('USER');
       }
-      const stored = await prisma.user.findUnique({ where: { email: 'escalate@example.com' } });
+      const stored = await prisma.user.findUnique({
+        where: { email: 'escalate@example.com' },
+      });
       if (stored) {
         expect(stored.role).toBe('USER');
       }
@@ -205,7 +218,9 @@ describe('Authentication (M1)', () => {
     });
 
     it('returns 401 with an expired JWT', async () => {
-      const secret = process.env.JWT_SECRET ?? 'dev-jwt-secret-change-in-production-min-32-chars';
+      const secret =
+        process.env.JWT_SECRET ??
+        'dev-jwt-secret-change-in-production-min-32-chars';
       const nowSec = Math.floor(Date.now() / 1000);
       const expiredToken = signHs256Jwt(
         {

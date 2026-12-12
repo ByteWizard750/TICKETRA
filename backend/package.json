@@ -8,6 +8,8 @@
   "scripts": {
     "db:generate": "prisma generate",
     "db:migrate:deploy": "prisma migrate deploy",
+    "preseed:admin": "npm run build",
+    "seed:admin": "node dist/prisma/seed-admin.js",
     "prebuild": "npm run db:generate",
     "build": "nest build",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
