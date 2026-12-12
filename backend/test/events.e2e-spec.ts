@@ -297,7 +297,11 @@ describe('Events & Search (M2)', () => {
       const past = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000);
 
       await createTestEvent(prisma, { code: 'PAST', dateTime: past });
-      await createTestEvent(prisma, { code: 'DEL', dateTime: t1, deletedAt: new Date() });
+      await createTestEvent(prisma, {
+        code: 'DEL',
+        dateTime: t1,
+        deletedAt: new Date(),
+      });
       await createTestEvent(prisma, { code: 'LATER', dateTime: t2 });
       await createTestEvent(prisma, { code: 'SOONER', dateTime: t1 });
 
@@ -308,10 +312,20 @@ describe('Events & Search (M2)', () => {
 
       const body = res.body as {
         items: Array<{ code: string }>;
-        meta: { page: number; limit: number; total: number; totalPages: number };
+        meta: {
+          page: number;
+          limit: number;
+          total: number;
+          totalPages: number;
+        };
       };
       expect(body.items.map((i) => i.code)).toEqual(['SOONER', 'LATER']);
-      expect(body.meta).toEqual({ page: 1, limit: 10, total: 2, totalPages: 1 });
+      expect(body.meta).toEqual({
+        page: 1,
+        limit: 10,
+        total: 2,
+        totalPages: 1,
+      });
     });
 
     it('filters by name, venue, category, inclusive date range, and inclusive price range', async () => {
@@ -353,7 +367,9 @@ describe('Events & Search (M2)', () => {
         .expect(400);
 
       await request(app.getHttpServer())
-        .get('/api/events/search?dateFrom=2027-05-10T00:00:00Z&dateTo=2027-05-01T00:00:00Z')
+        .get(
+          '/api/events/search?dateFrom=2027-05-10T00:00:00Z&dateTo=2027-05-01T00:00:00Z',
+        )
         .set('Authorization', `Bearer ${userToken}`)
         .expect(400);
 

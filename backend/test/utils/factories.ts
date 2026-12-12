@@ -1,17 +1,32 @@
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcryptjs';
-import { Event, EventCategory, Role, User } from '../../src/generated/prisma/client';
+import {
+  Event,
+  EventCategory,
+  Role,
+  User,
+} from '../../src/generated/prisma/client';
 import { PrismaService } from '../../src/prisma/prisma.service';
 
 export async function createTestUser(
   prisma: PrismaService,
   jwtService: JwtService,
-  overrides: Partial<{ email: string; name: string; role: Role; password: string }> = {},
+  overrides: Partial<{
+    email: string;
+    name: string;
+    role: Role;
+    password: string;
+  }> = {},
 ): Promise<{ user: User; token: string }> {
-  const email = (overrides.email ?? `user-${Date.now()}-${Math.random()}@example.com`)
+  const email = (
+    overrides.email ?? `user-${Date.now()}-${Math.random()}@example.com`
+  )
     .trim()
     .toLowerCase();
-  const passwordHash = await bcrypt.hash(overrides.password ?? 'StrongPass123!', 4);
+  const passwordHash = await bcrypt.hash(
+    overrides.password ?? 'StrongPass123!',
+    4,
+  );
 
   const user = await prisma.user.create({
     data: {
@@ -55,7 +70,8 @@ export async function createTestEvent(
       name: overrides.name ?? `Event ${suffix}`,
       venue: overrides.venue ?? 'Main Hall',
       category: overrides.category ?? EventCategory.CONCERT,
-      dateTime: overrides.dateTime ?? new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+      dateTime:
+        overrides.dateTime ?? new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
       ticketPrice: overrides.ticketPrice ?? 50.0,
       totalSeats,
       seatsAvailable,
