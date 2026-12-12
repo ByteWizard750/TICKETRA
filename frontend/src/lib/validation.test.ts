@@ -16,6 +16,7 @@ import {
 describe('validation helpers', () => {
   it('validates auth fields matching backend DTO limits', () => {
     expect(validateEmail('alice@example.com')).toBeNull();
+    expect(validateEmail('   ')).not.toBeNull();
     expect(validateEmail('bad-email')).not.toBeNull();
     expect(validateEmail(`${'a'.repeat(250)}@b.com`)).not.toBeNull();
 

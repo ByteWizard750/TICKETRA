@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   endOfLocalDayIso,
+  formatDatelineDate,
   formatEventDate,
   formatEventTime,
   isoToLocalInput,
@@ -38,5 +39,6 @@ describe('datetime helpers', () => {
     const iso = '2026-12-19T14:00:00.000Z';
     expect(formatEventDate(iso).length).toBeGreaterThan(5);
     expect(formatEventTime(iso)).toMatch(/\d{2}:\d{2}/);
+    expect(formatDatelineDate(new Date(iso))).toContain('2026');
   });
 });
