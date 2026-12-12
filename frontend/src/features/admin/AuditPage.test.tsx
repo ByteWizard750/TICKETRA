@@ -93,6 +93,7 @@ describe('AuditPage (M7.4)', () => {
     expect(await screen.findByText('EVENT_UPDATED')).toBeInTheDocument();
     expect(screen.getByText(/Changed: name, ticketPrice/i)).toBeInTheDocument();
     expect(screen.getByText('Raw JSON')).toBeInTheDocument();
+    expect(screen.getByText(/1 entry/i)).toBeInTheDocument();
   });
 
   it('supports History query params, action filter, UUID validation, and error Retry', async () => {

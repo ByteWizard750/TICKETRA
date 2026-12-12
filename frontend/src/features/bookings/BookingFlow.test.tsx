@@ -103,14 +103,18 @@ describe('Event Detail & Booking Flow (M6.5)', () => {
       expect(mockBookEvent).toHaveBeenCalledWith('evt-1', 2, expect.any(String));
     });
 
-    // AdmitStub shows booking ref, confirmed status, and server totalPrice
+    // AdmitStub replaces ReservePanel and exposes "Book more tickets" to return
     expect(await screen.findByText(/CONFIRMED/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Reserve 2 tickets' })).not.toBeInTheDocument();
     expect(screen.getByText(/Ref 7F3A92C1/)).toBeInTheDocument();
     expect(screen.getAllByText(/ADMIT 2/i).length).toBeGreaterThanOrEqual(1);
     expect(screen.getByRole('link', { name: /View in My Bookings/i })).toHaveAttribute(
       'href',
       '/bookings',
     );
+
+    await user.click(screen.getByRole('button', { name: 'Book more tickets' }));
+    expect(await screen.findByRole('button', { name: 'Reserve 1 ticket' })).toBeInTheDocument();
   });
 
   it('reuses Idempotency-Key on NetworkError/CONFLICT_RETRY and generates a new key when quantity changes', async () => {

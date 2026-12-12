@@ -102,16 +102,15 @@ describe('BrowsePage & Event Discovery (M6.4)', () => {
     expect(mockListEvents).toHaveBeenCalledWith({ page: 1, limit: 12 }, expect.anything());
     expect(mockSearchEvents).not.toHaveBeenCalled();
 
-    // LeadStory selects first bookable upcoming event (Midnight Ragas)
-    expect(screen.getAllByText('Midnight Ragas').length).toBeGreaterThanOrEqual(2);
-    expect(screen.getAllByText('FEW LEFT').length).toBeGreaterThanOrEqual(2);
+    // LeadStory selects first bookable upcoming event (Midnight Ragas) and does NOT duplicate it in EventIndex
+    expect(screen.getAllByText('Midnight Ragas')).toHaveLength(1);
+    expect(screen.getByText('FEW LEFT')).toBeInTheDocument();
     expect(screen.getByText('SOLD OUT')).toBeInTheDocument();
 
-    // Every event row has a Book button; sold-out is disabled, on-sale is enabled
+    // Only the non-lead event row (City Derby) appears in EventIndex with a Book button
     const bookButtons = screen.getAllByRole('button', { name: 'Book' });
-    expect(bookButtons).toHaveLength(2);
+    expect(bookButtons).toHaveLength(1);
     expect(bookButtons[0]).toBeDisabled();
-    expect(bookButtons[1]).toBeEnabled();
 
     // Pagination & total display
     expect(screen.getByText(/Page 1 of 3/i)).toBeInTheDocument();

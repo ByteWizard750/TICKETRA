@@ -133,6 +133,7 @@ describe('Authentication & Shell (M6.3)', () => {
     await user.click(screen.getByRole('button', { name: 'Retry' }));
     expect(await screen.findByRole('heading', { name: 'Browse Programme' })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Admin' })).not.toBeInTheDocument();
+    expect(screen.getByText(/Times shown in .* · Prices in INR/i)).toBeInTheDocument();
 
     // Verify 401 on boot clears token
     clearToken();
