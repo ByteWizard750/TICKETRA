@@ -4,11 +4,12 @@ import { LoginPage } from '../features/auth/LoginPage';
 import { RegisterPage } from '../features/auth/RegisterPage';
 import { RequireAdmin } from '../features/auth/RequireAdmin';
 import { RequireAuth } from '../features/auth/RequireAuth';
-import { AuthShell, PlaceholderPage } from './RouteShells';
+import { AuthShell, PlaceholderPage, RouteErrorFallback } from './RouteShells';
 
 export const router = createBrowserRouter([
   {
     element: <AuthShell />,
+    errorElement: <RouteErrorFallback />,
     children: [
       { path: '/login', element: <LoginPage /> },
       { path: '/register', element: <RegisterPage /> },

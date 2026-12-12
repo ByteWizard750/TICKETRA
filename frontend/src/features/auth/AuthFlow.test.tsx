@@ -18,6 +18,7 @@ vi.mock('../../lib/api/auth', () => ({
 }));
 
 import { RootLayout } from '../../app/RootLayout';
+import { NotFound } from '../../components/NotFound';
 import { AuthProvider } from './AuthProvider';
 import { LoginPage } from './LoginPage';
 import { RegisterPage } from './RegisterPage';
@@ -44,6 +45,7 @@ function renderAuthApp(initialEntry = '/') {
                   <Route path="/admin" element={<h1>Admin Ledger</h1>} />
                 </Route>
               </Route>
+              <Route path="*" element={<NotFound />} />
             </Route>
           </Routes>
         </AuthProvider>
@@ -154,5 +156,36 @@ describe('Authentication & Shell (M6.3)', () => {
     expect(await screen.findByRole('heading', { name: 'Admin Ledger' })).toBeInTheDocument();
     expect(screen.getByText('Editorial desk')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Admin' })).toBeInTheDocument();
+  });
+
+  it('toggles password visibility', async () => {
+    const user = userEvent.setup();
+    renderAuthApp('/login');
+
+    const passwordInput = screen.getByLabelText('Password') as HTMLInputElement;
+    const toggle = screen.getByRole('button', { name: 'Show' });
+    expect(passwordInput.type).toBe('password');
+    expect(toggle).toHaveAttribute('aria-pressed', 'false');
+
+    await user.click(toggle);
+    expect(passwordInput.type).toBe('text');
+    expect(screen.getByRole('button', { name: 'Hide' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('signs out cleanly and renders NotFound for unknown routes', async () => {
+    const user = userEvent.setup();
+    setToken('user-jwt');
+    mockGetMe.mockResolvedValueOnce(fixtureUser);
+    const { unmount } = renderAuthApp('/');
+    expect(await screen.findByRole('heading', { name: 'Browse Programme' })).toBeInTheDocument();
+
+    const signOutButtons = screen.getAllByRole('button', { name: 'Sign out' });
+    await user.click(signOutButtons[0]);
+    expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeInTheDocument();
+    expect(getToken()).toBeNull();
+    unmount();
+
+    renderAuthApp('/no-such-page');
+    expect(await screen.findByText("This page isn't in the programme.")).toBeInTheDocument();
   });
 });

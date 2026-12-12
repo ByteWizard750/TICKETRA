@@ -13,6 +13,7 @@ import {
   validateName,
   validateRegisterPassword,
 } from '../../lib/validation';
+import { PasswordToggle } from './PasswordToggle';
 import { useAuth } from './useAuth';
 
 export function RegisterPage() {
@@ -150,14 +151,10 @@ export function RegisterPage() {
           onBlur={() => setTouched((t) => ({ ...t, password: true }))}
           error={passwordError}
           trailing={
-            <button
-              type="button"
-              aria-pressed={showPassword}
-              onClick={() => setShowPassword((prev) => !prev)}
-              className="px-3 py-1 font-mono text-[11px] uppercase tracking-[0.08em] text-ink-soft hover:text-ink"
-            >
-              {showPassword ? 'Hide' : 'Show'}
-            </button>
+            <PasswordToggle
+              visible={showPassword}
+              onToggle={() => setShowPassword((prev) => !prev)}
+            />
           }
         />
 
