@@ -189,4 +189,37 @@ describe('Event Detail & Booking Flow (M6.5)', () => {
     await user.click(screen.getByRole('button', { name: 'Reserve 1 ticket' }));
     expect(await screen.findByText(/Ref 7F3A92C1/)).toBeInTheDocument();
   });
+
+  it('prevents double submission while booking is pending and handles EVENT_ALREADY_STARTED', async () => {
+    const user = userEvent.setup();
+    let resolveBooking!: (value: BookingResponse) => void;
+    const pendingBooking = new Promise<BookingResponse>((resolve) => {
+      resolveBooking = resolve;
+    });
+
+    mockGetEvent.mockResolvedValue(futureEvent);
+    mockBookEvent.mockReturnValueOnce(pendingBooking);
+
+    renderEventDetail();
+    await screen.findByRole('heading', { name: 'Midnight Ragas' });
+
+    const btn = screen.getByRole('button', { name: 'Reserve 1 ticket' });
+    await user.click(btn);
+    expect(screen.getByRole('button', { name: /Reserving/i })).toBeDisabled();
+    await user.click(screen.getByRole('button', { name: /Reserving/i }));
+    expect(mockBookEvent).toHaveBeenCalledTimes(1);
+
+    resolveBooking({ ...confirmedBooking, tickets: 1, totalPrice: 1200 });
+    expect(await screen.findByText(/Ref 7F3A92C1/)).toBeInTheDocument();
+
+    // EVENT_ALREADY_STARTED on another event refetches and shows message
+    mockGetEvent.mockResolvedValue(futureEvent);
+    mockBookEvent.mockRejectedValueOnce(
+      new ApiError(409, 'EVENT_ALREADY_STARTED', 'Started', 'req-started'),
+    );
+    renderEventDetail('/events/evt-started');
+    await screen.findByRole('button', { name: 'Reserve 1 ticket' });
+    await user.click(screen.getAllByRole('button', { name: 'Reserve 1 ticket' })[0]);
+    expect(await screen.findByText(/This event has already begun/i)).toBeInTheDocument();
+  });
 });
