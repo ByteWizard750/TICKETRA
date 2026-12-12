@@ -72,6 +72,36 @@ export interface DeleteEventResponse {
   deletedAt: string;
 }
 
+export type AuditAction =
+  | 'EVENT_CREATED'
+  | 'EVENT_UPDATED'
+  | 'EVENT_SEATS_ADDED'
+  | 'EVENT_DELETED'
+  | 'BOOKING_CREATED'
+  | 'BOOKING_CANCELLED';
+
+export interface AuditLogResponse {
+  id: string;
+  actorId: string | null;
+  actorRole: Role | null;
+  action: AuditAction | string;
+  entityType: string;
+  entityId: string;
+  beforeState: Record<string, unknown> | null;
+  afterState: Record<string, unknown> | null;
+  metadata: Record<string, unknown> | null;
+  createdAt: string;
+}
+
+export interface QueryAuditLogsParams {
+  entityType?: string;
+  entityId?: string;
+  actorId?: string;
+  action?: string;
+  page?: number;
+  limit?: number;
+}
+
 export interface ApiErrorBody {
   statusCode: number;
   code: string;

@@ -2,6 +2,7 @@ import { createBrowserRouter } from 'react-router';
 import { NotFound } from '../components/NotFound';
 import { AdminEventsPage } from '../features/admin/AdminEventsPage';
 import { AdminLayout } from '../features/admin/AdminLayout';
+import { AuditPage } from '../features/admin/AuditPage';
 import { EventFormPage } from '../features/admin/EventFormPage';
 import { LoginPage } from '../features/auth/LoginPage';
 import { RegisterPage } from '../features/auth/RegisterPage';
@@ -10,7 +11,7 @@ import { RequireAuth } from '../features/auth/RequireAuth';
 import { MyBookingsPage } from '../features/bookings/MyBookingsPage';
 import { BrowsePage } from '../features/events/BrowsePage';
 import { EventDetailPage } from '../features/events/EventDetailPage';
-import { AuthShell, PlaceholderPage, RouteErrorFallback } from './RouteShells';
+import { AuthShell, RouteErrorFallback } from './RouteShells';
 
 export const router = createBrowserRouter([
   {
@@ -54,12 +55,7 @@ export const router = createBrowserRouter([
                   },
                   {
                     path: '/admin/audit',
-                    element: (
-                      <PlaceholderPage
-                        title="Audit Log"
-                        subtitle="Audit log viewer will be implemented in M7.3."
-                      />
-                    ),
+                    element: <AuditPage />,
                   },
                 ],
               },
