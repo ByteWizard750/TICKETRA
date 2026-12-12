@@ -155,6 +155,7 @@ export function EventDetailPage() {
             category={event.category}
             seatsAvailable={event.seatsAvailable}
             totalSeats={event.totalSeats}
+            dateTime={event.dateTime}
           />
         </div>
 

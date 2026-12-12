@@ -59,6 +59,7 @@ export function LeadStory({ event, now }: LeadStoryProps) {
           category={event.category}
           seatsAvailable={event.seatsAvailable}
           totalSeats={event.totalSeats}
+          dateTime={event.dateTime}
         />
       </div>
     </section>
