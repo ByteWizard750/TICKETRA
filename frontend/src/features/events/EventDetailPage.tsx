@@ -150,7 +150,12 @@ export function EventDetailPage() {
             </div>
           </dl>
 
-          <CategoryPlate code={event.code} category={event.category} />
+          <CategoryPlate
+            code={event.code}
+            category={event.category}
+            seatsAvailable={event.seatsAvailable}
+            totalSeats={event.totalSeats}
+          />
         </div>
 
         <ReservePanel event={event} now={now} />

@@ -54,7 +54,12 @@ export function LeadStory({ event, now }: LeadStoryProps) {
           </div>
         </div>
 
-        <CategoryPlate code={event.code} category={event.category} />
+        <CategoryPlate
+          code={event.code}
+          category={event.category}
+          seatsAvailable={event.seatsAvailable}
+          totalSeats={event.totalSeats}
+        />
       </div>
     </section>
   );
