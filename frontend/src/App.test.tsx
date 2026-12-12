@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import App from './App';
 
 describe('App foundation', () => {
-  it('renders the TICKETRA heading', () => {
+  it('renders The Programme heading', () => {
     const client = new QueryClient();
     render(
       <QueryClientProvider client={client}>
@@ -15,6 +15,6 @@ describe('App foundation', () => {
       </QueryClientProvider>,
     );
 
-    expect(screen.getByRole('heading', { name: 'TICKETRA' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'The Programme' })).toBeInTheDocument();
   });
 });
