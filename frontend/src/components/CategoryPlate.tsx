@@ -7,6 +7,7 @@ export interface CategoryPlateProps {
   seatsAvailable?: number;
   totalSeats?: number;
   dateTime?: string;
+  compact?: boolean;
   className?: string;
 }
 
@@ -35,6 +36,7 @@ export function CategoryPlate({
   seatsAvailable,
   totalSeats,
   dateTime,
+  compact = false,
   className = '',
 }: CategoryPlateProps) {
   const { pitch, angle, cx, cy } = plateParams(code);
@@ -56,16 +58,18 @@ export function CategoryPlate({
       className={`relative aspect-[16/10] w-full overflow-hidden border border-ink bg-paper text-ink ${className}`.trim()}
     >
       {/* Top letterpress edition strip */}
-      <div className="relative z-10 flex items-center justify-between border-b border-ink bg-paper-deep/85 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-ink">
-        <span>{CATEGORY_HEADINGS[category]}</span>
-        <span>{code}</span>
-      </div>
+      {!compact ? (
+        <div className="relative z-10 flex items-center justify-between border-b border-ink bg-paper-deep/85 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-ink">
+          <span>{CATEGORY_HEADINGS[category]}</span>
+          <span>{code}</span>
+        </div>
+      ) : null}
 
       {/* Category-specific pen-and-ink + woodblock SVG illustration */}
       <svg
-        viewBox="0 0 360 190"
+        viewBox={compact ? '12 8 226 174' : '0 0 360 190'}
         preserveAspectRatio="xMidYMid slice"
-        className="h-[calc(100%-28px)] w-full"
+        className={compact ? 'h-full w-full' : 'h-[calc(100%-28px)] w-full'}
       >
         <defs>
           <pattern
@@ -285,7 +289,7 @@ export function CategoryPlate({
         )}
 
         {/* Oversized Letterpress Date Block (when dateTime is passed) */}
-        {dateParts ? (
+        {compact ? null : dateParts ? (
           <g transform="translate(290, 118)">
             <text
               x="0"

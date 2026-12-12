@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 import { Button } from '../../components/Button';
+import { CategoryPlate } from '../../components/CategoryPlate';
 import type { BookingResponse } from '../../lib/api/types';
 import { bookingRef, cancelReason } from '../../lib/derive';
 import { formatInr } from '../../lib/format/money';
@@ -26,7 +27,16 @@ export function BookingRow({ booking, onRequestCancel }: BookingRowProps) {
   const refCode = bookingRef(booking.id);
 
   return (
-    <article className="grid grid-cols-1 items-center gap-4 border-b border-ink/25 py-5 md:grid-cols-[64px_minmax(0,1.5fr)_140px_190px_150px] md:gap-5">
+    <article className="grid grid-cols-1 items-center gap-4 border-b border-ink/25 py-5 md:grid-cols-[72px_64px_minmax(0,1.5fr)_140px_190px_150px] md:gap-5">
+      <div className="hidden md:block">
+        <CategoryPlate
+          code={booking.event.code}
+          category={booking.event.category}
+          compact
+          className="!aspect-[4/3] w-[72px]"
+        />
+      </div>
+
       <div className="border-r border-ink/25 pr-3 font-tabular">
         <p className="font-display text-2xl leading-none text-ink">{day}</p>
         <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
