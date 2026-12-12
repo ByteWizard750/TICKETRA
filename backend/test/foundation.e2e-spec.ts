@@ -3,6 +3,7 @@ import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { App } from 'supertest/types';
 import { AppModule } from '../src/app.module';
+import { configureApp } from '../src/app.setup';
 
 describe('Foundation (M0)', () => {
   let app: INestApplication<App>;
@@ -13,6 +14,7 @@ describe('Foundation (M0)', () => {
     }).compile();
 
     app = moduleRef.createNestApplication();
+    configureApp(app);
     await app.init();
   });
 
@@ -21,15 +23,14 @@ describe('Foundation (M0)', () => {
   });
 
   it('GET /api/health returns 200 with database status up', async () => {
-    const res = await request(app.getHttpServer()).get('/api/health').expect(200);
+    const res = await request(app.getHttpServer())
+      .get('/api/health')
+      .expect(200);
+    const body = res.body as Record<string, unknown>;
 
-    expect(res.body).toEqual(
-      expect.objectContaining({
-        status: 'ok',
-        database: 'up',
-        timestamp: expect.any(String),
-      }),
-    );
+    expect(body.status).toBe('ok');
+    expect(body.database).toBe('up');
+    expect(typeof body.timestamp).toBe('string');
   });
 
   it('returns structured error body and x-request-id header for unknown routes', async () => {
@@ -38,22 +39,21 @@ describe('Foundation (M0)', () => {
       .get('/api/nonexistent-route')
       .set('x-request-id', customRequestId)
       .expect(404);
+    const body = res.body as Record<string, unknown>;
 
     expect(res.headers['x-request-id']).toBe(customRequestId);
-    expect(res.body).toEqual(
-      expect.objectContaining({
-        statusCode: 404,
-        code: 'NOT_FOUND',
-        message: expect.any(String),
-        timestamp: expect.any(String),
-        path: '/api/nonexistent-route',
-        requestId: customRequestId,
-      }),
-    );
+    expect(body.statusCode).toBe(404);
+    expect(body.code).toBe('NOT_FOUND');
+    expect(typeof body.message).toBe('string');
+    expect(typeof body.timestamp).toBe('string');
+    expect(body.path).toBe('/api/nonexistent-route');
+    expect(body.requestId).toBe(customRequestId);
   });
 
   it('generates an x-request-id header when none is provided', async () => {
-    const res = await request(app.getHttpServer()).get('/api/health').expect(200);
+    const res = await request(app.getHttpServer())
+      .get('/api/health')
+      .expect(200);
 
     expect(res.headers['x-request-id']).toBeDefined();
     expect(typeof res.headers['x-request-id']).toBe('string');
@@ -61,15 +61,12 @@ describe('Foundation (M0)', () => {
   });
 
   it('serves OpenAPI JSON specification at /api/docs-json', async () => {
-    const res = await request(app.getHttpServer()).get('/api/docs-json').expect(200);
+    const res = await request(app.getHttpServer())
+      .get('/api/docs-json')
+      .expect(200);
+    const body = res.body as { openapi?: unknown; info?: { title?: unknown } };
 
-    expect(res.body).toEqual(
-      expect.objectContaining({
-        openapi: expect.any(String),
-        info: expect.objectContaining({
-          title: 'TICKETRA API',
-        }),
-      }),
-    );
+    expect(typeof body.openapi).toBe('string');
+    expect(body.info?.title).toBe('TICKETRA API');
   });
 });
