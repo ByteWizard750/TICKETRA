@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: ticketra-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-ticketra}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ticketra_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-ticketra}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - ticketra_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-ticketra} -d ${POSTGRES_DB:-ticketra}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  ticketra_pgdata:
