@@ -24,12 +24,19 @@ describe('API client', () => {
 
   it('attaches Bearer token on authenticated calls and omits it when auth is false', async () => {
     setToken('secret-jwt');
-    fetchMock.mockResolvedValue(
-      new Response(JSON.stringify(fixturePaginatedEvents), {
-        status: 200,
-        headers: { 'Content-Type': 'application/json' },
-      }),
-    );
+    fetchMock
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify(fixturePaginatedEvents), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        }),
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ accessToken: 't', user: {} }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        }),
+      );
 
     await request('/events', { query: { name: 'jazz', venue: '', page: 1, minPrice: undefined } });
     const [url1, init1] = fetchMock.mock.calls[0];
