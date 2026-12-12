@@ -119,7 +119,9 @@ describe('Audit Logging (M5)', () => {
     ).items;
 
     expect(items).toHaveLength(4);
-    expect(items.every((i) => i.actorId === adminId && i.actorRole === 'ADMIN')).toBe(true);
+    expect(
+      items.every((i) => i.actorId === adminId && i.actorRole === 'ADMIN'),
+    ).toBe(true);
     expect(items.map((i) => i.action)).toEqual([
       'EVENT_DELETED',
       'EVENT_SEATS_ADDED',
@@ -138,7 +140,10 @@ describe('Audit Logging (M5)', () => {
   });
 
   it('records booking creation and cancellation audits, and does not duplicate on idempotent replay', async () => {
-    const ev = await createTestEvent(prisma, { totalSeats: 10, seatsAvailable: 10 });
+    const ev = await createTestEvent(prisma, {
+      totalSeats: 10,
+      seatsAvailable: 10,
+    });
     const key = 'audit-idem-key-1';
 
     const bookRes = await request(app.getHttpServer())
@@ -179,12 +184,20 @@ describe('Audit Logging (M5)', () => {
     ).items;
 
     expect(items).toHaveLength(2);
-    expect(items.every((i) => i.actorId === userId && i.actorRole === 'USER')).toBe(true);
-    expect(items.map((i) => i.action)).toEqual(['BOOKING_CANCELLED', 'BOOKING_CREATED']);
+    expect(
+      items.every((i) => i.actorId === userId && i.actorRole === 'USER'),
+    ).toBe(true);
+    expect(items.map((i) => i.action)).toEqual([
+      'BOOKING_CANCELLED',
+      'BOOKING_CREATED',
+    ]);
   });
 
   it('leaves no audit row when a mutation fails and rolls back', async () => {
-    const ev = await createTestEvent(prisma, { totalSeats: 1, seatsAvailable: 1 });
+    const ev = await createTestEvent(prisma, {
+      totalSeats: 1,
+      seatsAvailable: 1,
+    });
 
     await request(app.getHttpServer())
       .post(`/api/events/${ev.id}/book`)
@@ -196,7 +209,10 @@ describe('Audit Logging (M5)', () => {
   });
 
   it('blocks UPDATE and DELETE on audit_logs via PostgreSQL trigger', async () => {
-    const ev = await createTestEvent(prisma, { totalSeats: 5, seatsAvailable: 5 });
+    const ev = await createTestEvent(prisma, {
+      totalSeats: 5,
+      seatsAvailable: 5,
+    });
     await request(app.getHttpServer())
       .post(`/api/events/${ev.id}/book`)
       .set('Authorization', `Bearer ${userToken}`)

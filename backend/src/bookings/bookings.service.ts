@@ -7,12 +7,14 @@ import {
   UnprocessableEntityException,
 } from '@nestjs/common';
 import { createHash } from 'node:crypto';
+import { AuditService } from '../audit/audit.service';
 import { ClockService } from '../common/clock/clock.module';
 import {
   Booking,
   BookingStatus,
   Event,
   Prisma,
+  Role,
 } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 
@@ -57,6 +59,7 @@ export class BookingsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly clock: ClockService,
+    private readonly audit: AuditService,
   ) {}
 
   async bookTickets(
@@ -64,6 +67,7 @@ export class BookingsService {
     eventId: string,
     tickets: number,
     idempotencyKey?: string,
+    actorRole: Role = Role.USER,
   ): Promise<{ booking: BookingResponse; replayed: boolean }> {
     const now = this.clock.now();
 
@@ -90,6 +94,7 @@ export class BookingsService {
           eventId,
           tickets,
           now,
+          actorRole,
           idempotencyKey,
           fingerprint,
         );
@@ -111,6 +116,7 @@ export class BookingsService {
       eventId,
       tickets,
       now,
+      actorRole,
     );
     return { booking: this.toResponse(created, now), replayed: false };
   }
@@ -120,6 +126,7 @@ export class BookingsService {
     eventId: string,
     tickets: number,
     now: Date,
+    actorRole: Role,
     idempotencyKey?: string,
     requestFingerprint?: string,
   ): Promise<BookingWithEvent> {
@@ -145,7 +152,7 @@ export class BookingsService {
         const ticketPrice = new Prisma.Decimal(reserved[0].ticket_price);
         const totalPrice = ticketPrice.mul(tickets);
 
-        return tx.booking.create({
+        const created = await tx.booking.create({
           data: {
             userId,
             eventId,
@@ -161,6 +168,28 @@ export class BookingsService {
           },
           include: { event: true },
         });
+
+        await this.audit.record(tx, {
+          actorId: userId,
+          actorRole,
+          action: 'BOOKING_CREATED',
+          entityType: 'BOOKING',
+          entityId: created.id,
+          afterState: {
+            id: created.id,
+            eventId: created.eventId,
+            tickets: created.tickets,
+            ticketPrice: Number(created.ticketPrice),
+            totalPrice: Number(created.totalPrice),
+            status: created.status,
+          },
+          metadata: {
+            eventId: created.eventId,
+            tickets: created.tickets,
+          },
+        });
+
+        return created;
       },
       {
         isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted,
@@ -204,6 +233,7 @@ export class BookingsService {
   async cancelBooking(
     userId: string,
     bookingId: string,
+    actorRole: Role = Role.USER,
   ): Promise<BookingResponse> {
     const now = this.clock.now();
 
@@ -234,10 +264,32 @@ export class BookingsService {
           await this.diagnoseCancelFailure(tx, bookingId, userId, now);
         }
 
-        return tx.booking.findUniqueOrThrow({
+        const loaded = await tx.booking.findUniqueOrThrow({
           where: { id: bookingId },
           include: { event: true },
         });
+
+        await this.audit.record(tx, {
+          actorId: userId,
+          actorRole,
+          action: 'BOOKING_CANCELLED',
+          entityType: 'BOOKING',
+          entityId: loaded.id,
+          beforeState: {
+            status: BookingStatus.CONFIRMED,
+            cancelledAt: null,
+          },
+          afterState: {
+            status: loaded.status,
+            cancelledAt: loaded.cancelledAt?.toISOString() ?? null,
+          },
+          metadata: {
+            eventId: loaded.eventId,
+            ticketsRestored: loaded.tickets,
+          },
+        });
+
+        return loaded;
       },
       {
         isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted,

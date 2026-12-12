@@ -50,6 +50,7 @@ export class BookingsController {
       eventId,
       dto.tickets,
       idempotencyKey,
+      user.role,
     );
 
     if (replayed) {
@@ -76,6 +77,10 @@ export class BookingsController {
     @Param('id', new ParseUUIDPipe()) bookingId: string,
     @CurrentUser() user: AuthenticatedUser,
   ): Promise<BookingResponse> {
-    return this.bookingsService.cancelBooking(user.userId, bookingId);
+    return this.bookingsService.cancelBooking(
+      user.userId,
+      bookingId,
+      user.role,
+    );
   }
 }

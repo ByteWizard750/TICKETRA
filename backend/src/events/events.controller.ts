@@ -12,6 +12,10 @@ import {
   Query,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import {
+  CurrentUser,
+  type AuthenticatedUser,
+} from '../common/decorators/current-user.decorator';
 import { Roles } from '../common/decorators/roles.decorator';
 import { Role } from '../generated/prisma/client';
 import { AddSeatsDto } from './dto/add-seats.dto';
@@ -33,8 +37,11 @@ export class EventsController {
   @Post()
   @Roles(Role.ADMIN)
   @ApiOperation({ summary: 'Create a new event (Admin only)' })
-  create(@Body() dto: CreateEventDto): Promise<EventResponse> {
-    return this.eventsService.create(dto);
+  create(
+    @Body() dto: CreateEventDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ): Promise<EventResponse> {
+    return this.eventsService.create(dto, user);
   }
 
   @Get()
@@ -63,8 +70,9 @@ export class EventsController {
   update(
     @Param('id', new ParseUUIDPipe()) id: string,
     @Body() dto: UpdateEventDto,
+    @CurrentUser() user: AuthenticatedUser,
   ): Promise<EventResponse> {
-    return this.eventsService.update(id, dto);
+    return this.eventsService.update(id, dto, user);
   }
 
   @Post(':id/add-seats')
@@ -74,8 +82,9 @@ export class EventsController {
   addSeats(
     @Param('id', new ParseUUIDPipe()) id: string,
     @Body() dto: AddSeatsDto,
+    @CurrentUser() user: AuthenticatedUser,
   ): Promise<EventResponse> {
-    return this.eventsService.addSeats(id, dto.seats);
+    return this.eventsService.addSeats(id, dto.seats, user);
   }
 
   @Delete(':id')
@@ -83,7 +92,8 @@ export class EventsController {
   @ApiOperation({ summary: 'Soft-delete an event (Admin only)' })
   remove(
     @Param('id', new ParseUUIDPipe()) id: string,
+    @CurrentUser() user: AuthenticatedUser,
   ): Promise<{ id: string; deletedAt: Date }> {
-    return this.eventsService.softDelete(id);
+    return this.eventsService.softDelete(id, user);
   }
 }
