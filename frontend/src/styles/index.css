@@ -1,0 +1,61 @@
+@import '@fontsource-variable/fraunces/full.css';
+@import '@fontsource-variable/fraunces/full-italic.css';
+@import '@fontsource-variable/instrument-sans/index.css';
+@import '@fontsource/dm-mono/400.css';
+@import '@fontsource/dm-mono/500.css';
+@import 'tailwindcss';
+
+@theme {
+  --color-paper: #F2EBDD;
+  --color-paper-deep: #E8DFCB;
+  --color-ink: #16130F;
+  --color-ink-soft: #4A433A;
+  --color-muted: #6B6256;
+  --color-vermilion: #C8321A;
+  --color-vermilion-deep: #B02A14;
+  --color-ochre: #E0A526;
+  --color-forest: #1F4D3A;
+  --color-danger: #9B1C1C;
+  --color-tick-faint: #C9BDA5;
+
+  --font-display: 'Fraunces Variable', Georgia, serif;
+  --font-sans: 'Instrument Sans Variable', system-ui, sans-serif;
+  --font-mono: 'DM Mono', ui-monospace, monospace;
+
+  --radius-*: initial;
+  --shadow-*: initial;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+}
+
+.font-tabular {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+.text-pretty {
+  text-wrap: pretty;
+}
