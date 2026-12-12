@@ -4,9 +4,12 @@ import request from 'supertest';
 import { App } from 'supertest/types';
 import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/app.setup';
+import { PrismaService } from '../src/prisma/prisma.service';
+import { truncateAllTables } from './utils/db-test.helper';
 
 describe('Foundation (M0)', () => {
   let app: INestApplication<App>;
+  let prisma: PrismaService;
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
@@ -16,6 +19,11 @@ describe('Foundation (M0)', () => {
     app = moduleRef.createNestApplication();
     configureApp(app);
     await app.init();
+    prisma = app.get(PrismaService);
+  });
+
+  beforeEach(async () => {
+    await truncateAllTables(prisma);
   });
 
   afterAll(async () => {
@@ -68,5 +76,15 @@ describe('Foundation (M0)', () => {
 
     expect(typeof body.openapi).toBe('string');
     expect(body.info?.title).toBe('TICKETRA API');
+  });
+
+  it('supports parallel database queries through PrismaPg pool', async () => {
+    const [first, second] = await Promise.all([
+      prisma.$queryRaw<Array<{ val: number }>>`SELECT 1 AS val`,
+      prisma.$queryRaw<Array<{ val: number }>>`SELECT 2 AS val`,
+    ]);
+
+    expect(first[0]?.val).toBe(1);
+    expect(second[0]?.val).toBe(2);
   });
 });
