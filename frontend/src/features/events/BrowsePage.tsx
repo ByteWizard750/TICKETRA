@@ -43,6 +43,7 @@ export function BrowsePage() {
   const items = query.data?.items ?? [];
   const meta = query.data?.meta;
   const featured = page === 1 && !activeFilters ? leadEvent(items, now) : null;
+  const indexItems = featured ? items.filter((item) => item.id !== featured.id) : items;
 
   function handleApply(nextFilters: FilterValues) {
     setSearchParams(toUrlSearchParams(nextFilters, 1));
@@ -125,7 +126,7 @@ export function BrowsePage() {
         </div>
       ) : (
         <>
-          <EventIndex items={items} now={now} />
+          {indexItems.length > 0 ? <EventIndex items={indexItems} now={now} /> : null}
           {meta ? (
             <Pagination
               page={meta.page}

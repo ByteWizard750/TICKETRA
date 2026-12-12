@@ -178,11 +178,17 @@ describe('Event Detail & Booking Flow (M6.5)', () => {
 
   it('allows booking from BrowsePage EventRow via BookDialog', async () => {
     const user = userEvent.setup();
+    const rowEvent: EventResponse = {
+      ...futureEvent,
+      id: 'evt-row-2',
+      code: 'EVT-0043',
+      name: 'Harbour Jazz Trio',
+    };
     mockListEvents.mockResolvedValueOnce({
-      items: [futureEvent],
-      meta: { page: 1, limit: 12, total: 1, totalPages: 1 },
+      items: [futureEvent, rowEvent],
+      meta: { page: 1, limit: 12, total: 2, totalPages: 1 },
     });
-    mockBookEvent.mockResolvedValueOnce({ ...confirmedBooking, tickets: 1, totalPrice: 1200 });
+    mockBookEvent.mockResolvedValueOnce({ ...confirmedBooking, eventId: rowEvent.id, tickets: 1, totalPrice: 1200 });
 
     renderEventDetail('/');
     await screen.findByRole('button', { name: 'Book' });

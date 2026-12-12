@@ -299,7 +299,7 @@ export function AuditPage() {
               page={meta.page}
               totalPages={meta.totalPages}
               total={meta.total}
-              itemLabel={['record', 'records']}
+              itemLabel={['entry', 'entries']}
               disabled={query.isPlaceholderData}
               onPageChange={(nextPage) =>
                 applySearch(nextPage, { action, entityType, entityId, actorId })

@@ -19,6 +19,10 @@ export function Pagination({
 }: PaginationProps) {
   const safeTotalPages = Math.max(1, totalPages);
   const countLabel = `${total} ${total === 1 ? itemLabel[0] : itemLabel[1]}`;
+  const isFirstPage = page <= 1;
+  const isLastPage = page >= safeTotalPages;
+  const prevInactive = disabled || isFirstPage;
+  const nextInactive = disabled || isLastPage;
 
   return (
     <nav
@@ -29,22 +33,38 @@ export function Pagination({
         Page {page} of {safeTotalPages} &middot; {countLabel}
       </p>
 
-      <div className="flex items-center gap-3">
-        <Button
-          variant="outline"
-          disabled={disabled || page <= 1}
-          onClick={() => onPageChange(page - 1)}
-        >
-          &larr; Previous
-        </Button>
-        <Button
-          variant="outline"
-          disabled={disabled || page >= safeTotalPages}
-          onClick={() => onPageChange(page + 1)}
-        >
-          Next &rarr;
-        </Button>
-      </div>
+      {safeTotalPages > 1 ? (
+        <div className="flex items-center gap-3">
+          <Button
+            variant="outline"
+            aria-disabled={prevInactive}
+            onClick={() => {
+              if (!prevInactive) onPageChange(page - 1);
+            }}
+            className={
+              prevInactive
+                ? 'border-muted bg-paper text-ink-soft hover:bg-paper cursor-default'
+                : undefined
+            }
+          >
+            &larr; Previous
+          </Button>
+          <Button
+            variant="outline"
+            aria-disabled={nextInactive}
+            onClick={() => {
+              if (!nextInactive) onPageChange(page + 1);
+            }}
+            className={
+              nextInactive
+                ? 'border-muted bg-paper text-ink-soft hover:bg-paper cursor-default'
+                : undefined
+            }
+          >
+            Next &rarr;
+          </Button>
+        </div>
+      ) : null}
     </nav>
   );
 }

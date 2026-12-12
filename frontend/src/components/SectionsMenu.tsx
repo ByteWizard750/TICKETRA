@@ -38,7 +38,7 @@ export function SectionsMenu({
       className="m-0 h-full max-h-full w-full max-w-full bg-paper p-6 text-ink backdrop:bg-ink/40"
     >
       <div className="flex items-center justify-between border-b-4 border-ink pb-4">
-        <span className="font-display italic text-2xl">The Programme</span>
+        <span className="font-display italic text-2xl">TICKETRA</span>
         <button
           type="button"
           onClick={onClose}

@@ -22,6 +22,7 @@ export function ReservePanel({ event, now }: ReservePanelProps) {
 
   const {
     reserve,
+    resetBookingState,
     isPending,
     error,
     validationError,
@@ -36,9 +37,30 @@ export function ReservePanel({ event, now }: ReservePanelProps) {
   const liveTotal = formatPaise(totalPaise(event.ticketPrice, effectiveQuantity));
   const serverCopy = error ? errorCopy(error) : null;
 
+  function handleBookMore() {
+    resetBookingState();
+    setQuantity(1);
+  }
+
+  if (confirmedBooking) {
+    return (
+      <aside aria-label="Booking confirmation" className="border-t-4 border-ink pt-5">
+        <p role="status" className="sr-only">
+          Booking confirmed
+        </p>
+        <AdmitStub booking={confirmedBooking} />
+        <div className="mt-4">
+          <Button variant="text" onClick={handleBookMore}>
+            Book more tickets
+          </Button>
+        </div>
+      </aside>
+    );
+  }
+
   return (
     <aside aria-label="Reserve tickets" className="border-t-4 border-ink pt-5">
-      <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted">
+      <p className="font-mono text-xs uppercase tracking-[0.12em] text-muted">
         Reserve &middot; {status}
       </p>
       <h2 className="mt-1 font-display text-2xl font-normal text-ink">
@@ -93,8 +115,6 @@ export function ReservePanel({ event, now }: ReservePanelProps) {
               : `Reserve ${effectiveQuantity} ${effectiveQuantity === 1 ? 'ticket' : 'tickets'}`}
         </Button>
       </div>
-
-      {confirmedBooking ? <AdmitStub booking={confirmedBooking} /> : null}
     </aside>
   );
 }

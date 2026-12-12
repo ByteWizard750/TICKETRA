@@ -82,13 +82,13 @@ export function RegisterPage() {
   }
 
   return (
-    <section className="mx-auto max-w-[1040px] py-10 md:py-16">
-      <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[minmax(0,440px)_1fr] lg:gap-16">
+    <section className="py-10 md:py-16">
+      <div className="grid grid-cols-1 items-stretch gap-10 lg:grid-cols-[minmax(0,440px)_1fr] lg:gap-16">
         <div>
           <PageHeading
-            kicker="The Programme · Membership"
+            kicker="TICKETRA · Membership"
             title="Create account"
-            standfirst="Reserve seats and keep your programme tickets in one ledger."
+            standfirst="Reserve seats and keep your tickets in one ledger."
             size="xl"
           />
 

@@ -26,18 +26,18 @@ export function Masthead({
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
-    <header className="border-t-4 border-ink border-b border-ink py-4">
-      <div className="flex items-center justify-between gap-4">
+    <header className="border-t-4 border-b border-ink py-4">
+      <div className="mx-auto flex w-full max-w-[1280px] items-center justify-between gap-4 px-4 sm:px-8">
         <Link
           to={showNav ? '/' : '/login'}
           className="font-display italic text-[1.875rem] leading-none tracking-tight text-ink"
         >
-          The Programme
+          TICKETRA
         </Link>
 
         {showNav ? (
           <>
-            <nav aria-label="Sections" className="hidden sm:flex items-center gap-6">
+            <nav aria-label="Sections" className="hidden items-center gap-6 sm:flex">
               <NavLink to="/" end className={navLinkClass}>
                 Browse
               </NavLink>
@@ -51,7 +51,7 @@ export function Masthead({
               ) : null}
             </nav>
 
-            <div className="hidden sm:flex items-center gap-4">
+            <div className="hidden items-center gap-4 sm:flex">
               {userName ? (
                 <span className="font-mono text-xs uppercase tracking-[0.08em] text-ink-soft">
                   {userName}
@@ -69,7 +69,7 @@ export function Masthead({
             <button
               type="button"
               onClick={() => setMenuOpen(true)}
-              className="sm:hidden min-h-[44px] border border-ink px-3 font-mono text-xs uppercase tracking-[0.12em]"
+              className="min-h-[44px] border border-ink px-3 font-mono text-xs uppercase tracking-[0.12em] sm:hidden"
             >
               Sections
             </button>

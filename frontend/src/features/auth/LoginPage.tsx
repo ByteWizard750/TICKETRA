@@ -65,11 +65,11 @@ export function LoginPage() {
   const serverCopy = mutation.error ? errorCopy(mutation.error) : null;
 
   return (
-    <section className="mx-auto max-w-[1040px] py-10 md:py-16">
-      <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[minmax(0,440px)_1fr] lg:gap-16">
+    <section className="py-10 md:py-16">
+      <div className="grid grid-cols-1 items-stretch gap-10 lg:grid-cols-[minmax(0,440px)_1fr] lg:gap-16">
         <div>
           <PageHeading
-            kicker="The Programme · Box Office"
+            kicker="TICKETRA · Box Office"
             title="Sign in"
             standfirst="Sign in to see what's on."
             size="xl"
@@ -127,7 +127,7 @@ export function LoginPage() {
           </form>
 
           <p className="mt-6 border-t border-ink/25 pt-5 text-[14px] text-ink-soft">
-            New to The Programme?{' '}
+            New to TICKETRA?{' '}
             <Link
               to="/register"
               className="font-medium text-ink underline decoration-ink/40 underline-offset-4 hover:text-vermilion-deep hover:decoration-vermilion-deep"
