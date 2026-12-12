@@ -107,5 +107,8 @@ describe('API client', () => {
 
     fetchMock.mockRejectedValueOnce(new TypeError('Failed to fetch'));
     await expect(request('/events')).rejects.toBeInstanceOf(NetworkError);
+
+    fetchMock.mockResolvedValueOnce(new Response(null, { status: 204 }));
+    await expect(request('/events/1', { method: 'DELETE' })).resolves.toBeUndefined();
   });
 });

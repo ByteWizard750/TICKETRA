@@ -42,5 +42,9 @@ describe('errorCopy', () => {
 
     const netCopy = errorCopy(new NetworkError());
     expect(netCopy.message).toContain("Can't reach the server");
+
+    const unknownCopy = errorCopy(new ApiError(500, 'INTERNAL_SERVER_ERROR', 'Boom', 'req-500'));
+    expect(unknownCopy.message).toBe('Something went wrong.');
+    expect(unknownCopy.requestId).toBe('req-500');
   });
 });
