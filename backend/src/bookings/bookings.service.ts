@@ -1,9 +1,12 @@
 import {
+  BadRequestException,
   ConflictException,
   ForbiddenException,
   Injectable,
   NotFoundException,
+  UnprocessableEntityException,
 } from '@nestjs/common';
+import { createHash } from 'node:crypto';
 import { ClockService } from '../common/clock/clock.module';
 import {
   Booking,
@@ -12,6 +15,8 @@ import {
   Prisma,
 } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+
+const IDEMPOTENCY_KEY_REGEX = /^[A-Za-z0-9_-]{8,128}$/;
 
 export interface BookingEventSummary {
   id: string;
@@ -58,10 +63,67 @@ export class BookingsService {
     userId: string,
     eventId: string,
     tickets: number,
-  ): Promise<BookingResponse> {
+    idempotencyKey?: string,
+  ): Promise<{ booking: BookingResponse; replayed: boolean }> {
     const now = this.clock.now();
 
-    const booking = await this.prisma.$transaction(
+    if (idempotencyKey !== undefined) {
+      if (!IDEMPOTENCY_KEY_REGEX.test(idempotencyKey)) {
+        throw new BadRequestException({
+          code: 'INVALID_IDEMPOTENCY_KEY',
+          message: 'Idempotency-Key must be 8-128 characters of [A-Za-z0-9_-]',
+        });
+      }
+
+      const fingerprint = this.computeFingerprint(eventId, tickets);
+      const existing = await this.findByIdempotencyKey(userId, idempotencyKey);
+      if (existing) {
+        return {
+          booking: this.resolveIdempotent(existing, fingerprint, now),
+          replayed: true,
+        };
+      }
+
+      try {
+        const created = await this.executeBookTransaction(
+          userId,
+          eventId,
+          tickets,
+          now,
+          idempotencyKey,
+          fingerprint,
+        );
+        return { booking: this.toResponse(created, now), replayed: false };
+      } catch (error) {
+        const recheck = await this.findByIdempotencyKey(userId, idempotencyKey);
+        if (recheck) {
+          return {
+            booking: this.resolveIdempotent(recheck, fingerprint, now),
+            replayed: true,
+          };
+        }
+        throw error;
+      }
+    }
+
+    const created = await this.executeBookTransaction(
+      userId,
+      eventId,
+      tickets,
+      now,
+    );
+    return { booking: this.toResponse(created, now), replayed: false };
+  }
+
+  private async executeBookTransaction(
+    userId: string,
+    eventId: string,
+    tickets: number,
+    now: Date,
+    idempotencyKey?: string,
+    requestFingerprint?: string,
+  ): Promise<BookingWithEvent> {
+    return this.prisma.$transaction(
       async (tx) => {
         const reserved = await tx.$queryRaw<
           Array<{ ticket_price: string; seats_available: number }>
@@ -92,6 +154,10 @@ export class BookingsService {
             totalPrice,
             status: BookingStatus.CONFIRMED,
             bookedAt: now,
+            ...(idempotencyKey !== undefined && {
+              idempotencyKey,
+              requestFingerprint,
+            }),
           },
           include: { event: true },
         });
@@ -102,8 +168,37 @@ export class BookingsService {
         timeout: 10000,
       },
     );
+  }
 
-    return this.toResponse(booking, now);
+  private computeFingerprint(eventId: string, tickets: number): string {
+    return createHash('sha256').update(`${eventId}:${tickets}`).digest('hex');
+  }
+
+  private findByIdempotencyKey(
+    userId: string,
+    idempotencyKey: string,
+  ): Promise<BookingWithEvent | null> {
+    return this.prisma.booking.findUnique({
+      where: {
+        userId_idempotencyKey: { userId, idempotencyKey },
+      },
+      include: { event: true },
+    });
+  }
+
+  private resolveIdempotent(
+    existing: BookingWithEvent,
+    fingerprint: string,
+    now: Date,
+  ): BookingResponse {
+    if (existing.requestFingerprint !== fingerprint) {
+      throw new UnprocessableEntityException({
+        code: 'IDEMPOTENCY_KEY_REUSED',
+        message:
+          'Idempotency-Key was already used with a different request payload',
+      });
+    }
+    return this.toResponse(existing, now);
   }
 
   async cancelBooking(

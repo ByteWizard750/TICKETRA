@@ -2,13 +2,21 @@ import {
   Body,
   Controller,
   Get,
+  Headers,
   HttpCode,
   HttpStatus,
   Param,
   ParseUUIDPipe,
   Post,
+  Res,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiHeader,
+  ApiOperation,
+  ApiTags,
+} from '@nestjs/swagger';
+import type { Response } from 'express';
 import {
   CurrentUser,
   type AuthenticatedUser,
@@ -24,12 +32,31 @@ export class BookingsController {
 
   @Post('events/:id/book')
   @ApiOperation({ summary: 'Book tickets for an upcoming event' })
-  book(
+  @ApiHeader({
+    name: 'Idempotency-Key',
+    required: false,
+    description:
+      'Optional 8-128 character key [A-Za-z0-9_-] to make booking retries idempotent',
+  })
+  async book(
     @Param('id', new ParseUUIDPipe()) eventId: string,
     @CurrentUser() user: AuthenticatedUser,
     @Body() dto: BookTicketsDto,
+    @Headers('idempotency-key') idempotencyKey: string | undefined,
+    @Res({ passthrough: true }) res: Response,
   ): Promise<BookingResponse> {
-    return this.bookingsService.bookTickets(user.userId, eventId, dto.tickets);
+    const { booking, replayed } = await this.bookingsService.bookTickets(
+      user.userId,
+      eventId,
+      dto.tickets,
+      idempotencyKey,
+    );
+
+    if (replayed) {
+      res.setHeader('Idempotency-Replayed', 'true');
+    }
+
+    return booking;
   }
 
   @Get('bookings/me')

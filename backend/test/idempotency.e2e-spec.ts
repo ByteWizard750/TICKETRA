@@ -56,7 +56,11 @@ describe('Idempotency (M4)', () => {
   it('rejects invalid Idempotency-Key header format with 400', async () => {
     const ev = await createTestEvent(prisma);
 
-    for (const badKey of ['short', 'invalid key with spaces!', 'x'.repeat(129)]) {
+    for (const badKey of [
+      'short',
+      'invalid key with spaces!',
+      'x'.repeat(129),
+    ]) {
       const res = await request(app.getHttpServer())
         .post(`/api/events/${ev.id}/book`)
         .set('Authorization', `Bearer ${userToken}`)
@@ -64,12 +68,17 @@ describe('Idempotency (M4)', () => {
         .send({ tickets: 1 })
         .expect(400);
 
-      expect((res.body as { code: string }).code).toBe('INVALID_IDEMPOTENCY_KEY');
+      expect((res.body as { code: string }).code).toBe(
+        'INVALID_IDEMPOTENCY_KEY',
+      );
     }
   });
 
   it('replays identical booking with Idempotency-Replayed: true and reflects current status', async () => {
-    const ev = await createTestEvent(prisma, { totalSeats: 10, seatsAvailable: 10 });
+    const ev = await createTestEvent(prisma, {
+      totalSeats: 10,
+      seatsAvailable: 10,
+    });
     const key = 'booking-key-0001';
 
     const first = await request(app.getHttpServer())
@@ -92,7 +101,9 @@ describe('Idempotency (M4)', () => {
     expect(replay.headers['idempotency-replayed']).toBe('true');
     expect((replay.body as { id: string }).id).toBe(firstId);
 
-    const afterReplay = await prisma.event.findUniqueOrThrow({ where: { id: ev.id } });
+    const afterReplay = await prisma.event.findUniqueOrThrow({
+      where: { id: ev.id },
+    });
     expect(afterReplay.seatsAvailable).toBe(7);
 
     // Cancel and replay again — must return CANCELLED current state
@@ -109,12 +120,20 @@ describe('Idempotency (M4)', () => {
       .expect(201);
 
     expect(replayCancelled.headers['idempotency-replayed']).toBe('true');
-    expect((replayCancelled.body as { status: string }).status).toBe('CANCELLED');
+    expect((replayCancelled.body as { status: string }).status).toBe(
+      'CANCELLED',
+    );
   });
 
   it('rejects same Idempotency-Key with different payload (tickets or eventId) with 422', async () => {
-    const ev1 = await createTestEvent(prisma, { totalSeats: 10, seatsAvailable: 10 });
-    const ev2 = await createTestEvent(prisma, { totalSeats: 10, seatsAvailable: 10 });
+    const ev1 = await createTestEvent(prisma, {
+      totalSeats: 10,
+      seatsAvailable: 10,
+    });
+    const ev2 = await createTestEvent(prisma, {
+      totalSeats: 10,
+      seatsAvailable: 10,
+    });
     const key = 'mismatch-key-0001';
 
     await request(app.getHttpServer())
@@ -130,7 +149,9 @@ describe('Idempotency (M4)', () => {
       .set('Idempotency-Key', key)
       .send({ tickets: 4 })
       .expect(422);
-    expect((diffTickets.body as { code: string }).code).toBe('IDEMPOTENCY_KEY_REUSED');
+    expect((diffTickets.body as { code: string }).code).toBe(
+      'IDEMPOTENCY_KEY_REUSED',
+    );
 
     const diffEvent = await request(app.getHttpServer())
       .post(`/api/events/${ev2.id}/book`)
@@ -138,11 +159,16 @@ describe('Idempotency (M4)', () => {
       .set('Idempotency-Key', key)
       .send({ tickets: 2 })
       .expect(422);
-    expect((diffEvent.body as { code: string }).code).toBe('IDEMPOTENCY_KEY_REUSED');
+    expect((diffEvent.body as { code: string }).code).toBe(
+      'IDEMPOTENCY_KEY_REUSED',
+    );
   });
 
   it('allows retrying with the same Idempotency-Key after a failed attempt', async () => {
-    const ev = await createTestEvent(prisma, { totalSeats: 1, seatsAvailable: 1 });
+    const ev = await createTestEvent(prisma, {
+      totalSeats: 1,
+      seatsAvailable: 1,
+    });
     const key = 'retry-after-fail-1';
 
     await request(app.getHttpServer())
@@ -169,7 +195,10 @@ describe('Idempotency (M4)', () => {
   });
 
   it('creates exactly one booking under 10 simultaneous identical requests (including winner-took-last-seat)', async () => {
-    const ev = await createTestEvent(prisma, { totalSeats: 2, seatsAvailable: 2 });
+    const ev = await createTestEvent(prisma, {
+      totalSeats: 2,
+      seatsAvailable: 2,
+    });
     const key = 'race-last-seat-01';
 
     const responses = await Promise.all(
@@ -186,13 +215,18 @@ describe('Idempotency (M4)', () => {
     const ids = new Set(responses.map((r) => (r.body as { id: string }).id));
     expect(ids.size).toBe(1);
 
-    const refreshed = await prisma.event.findUniqueOrThrow({ where: { id: ev.id } });
+    const refreshed = await prisma.event.findUniqueOrThrow({
+      where: { id: ev.id },
+    });
     expect(refreshed.seatsAvailable).toBe(0);
     expect(await prisma.booking.count({ where: { eventId: ev.id } })).toBe(1);
   });
 
   it('handles simultaneous conflicting payloads with the same key safely', async () => {
-    const ev = await createTestEvent(prisma, { totalSeats: 10, seatsAvailable: 10 });
+    const ev = await createTestEvent(prisma, {
+      totalSeats: 10,
+      seatsAvailable: 10,
+    });
     const key = 'race-conflict-01';
 
     const [r1, r2] = await Promise.all([
@@ -214,7 +248,10 @@ describe('Idempotency (M4)', () => {
   });
 
   it('scopes idempotency keys per user', async () => {
-    const ev = await createTestEvent(prisma, { totalSeats: 10, seatsAvailable: 10 });
+    const ev = await createTestEvent(prisma, {
+      totalSeats: 10,
+      seatsAvailable: 10,
+    });
     const sharedKey = 'shared-user-key-1';
 
     const r1 = await request(app.getHttpServer())
@@ -231,12 +268,17 @@ describe('Idempotency (M4)', () => {
       .send({ tickets: 2 })
       .expect(201);
 
-    expect((r1.body as { id: string }).id).not.toBe((r2.body as { id: string }).id);
+    expect((r1.body as { id: string }).id).not.toBe(
+      (r2.body as { id: string }).id,
+    );
     expect(r2.headers['idempotency-replayed']).toBeUndefined();
   });
 
   it('persists idempotency across application restarts', async () => {
-    const ev = await createTestEvent(prisma, { totalSeats: 10, seatsAvailable: 10 });
+    const ev = await createTestEvent(prisma, {
+      totalSeats: 10,
+      seatsAvailable: 10,
+    });
     const key = 'restart-persist-01';
 
     const first = await request(app.getHttpServer())
