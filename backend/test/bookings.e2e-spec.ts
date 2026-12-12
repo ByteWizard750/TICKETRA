@@ -87,7 +87,9 @@ describe('Bookings, Cancellation & Add Seats (M3)', () => {
       expect(booking.totalPrice).toBe(136.5);
       expect(booking.status).toBe('CONFIRMED');
 
-      const updatedEvent = await prisma.event.findUniqueOrThrow({ where: { id: ev.id } });
+      const updatedEvent = await prisma.event.findUniqueOrThrow({
+        where: { id: ev.id },
+      });
       expect(updatedEvent.seatsAvailable).toBe(7);
 
       // Admin raises ticketPrice later — existing booking totalPrice must remain unchanged
@@ -113,7 +115,10 @@ describe('Bookings, Cancellation & Add Seats (M3)', () => {
     });
 
     it('rejects invalid ticket quantities (0, negative, float) with 400 and leaves seats unchanged', async () => {
-      const ev = await createTestEvent(prisma, { totalSeats: 10, seatsAvailable: 10 });
+      const ev = await createTestEvent(prisma, {
+        totalSeats: 10,
+        seatsAvailable: 10,
+      });
 
       for (const bad of [0, -2, 1.5, 'two']) {
         await request(app.getHttpServer())
@@ -123,24 +128,34 @@ describe('Bookings, Cancellation & Add Seats (M3)', () => {
           .expect(400);
       }
 
-      const after = await prisma.event.findUniqueOrThrow({ where: { id: ev.id } });
+      const after = await prisma.event.findUniqueOrThrow({
+        where: { id: ev.id },
+      });
       expect(after.seatsAvailable).toBe(10);
     });
 
     it('rejects insufficient seats and sold-out events with 409 SEATS_UNAVAILABLE', async () => {
-      const low = await createTestEvent(prisma, { totalSeats: 10, seatsAvailable: 2 });
+      const low = await createTestEvent(prisma, {
+        totalSeats: 10,
+        seatsAvailable: 2,
+      });
       const res = await request(app.getHttpServer())
         .post(`/api/events/${low.id}/book`)
         .set('Authorization', `Bearer ${userToken}`)
         .send({ tickets: 3 })
         .expect(409);
 
-      expect((res.body as { code: string; details?: { available?: number } }).code).toBe(
-        'SEATS_UNAVAILABLE',
-      );
-      expect((res.body as { details?: { available?: number } }).details?.available).toBe(2);
+      expect(
+        (res.body as { code: string; details?: { available?: number } }).code,
+      ).toBe('SEATS_UNAVAILABLE');
+      expect(
+        (res.body as { details?: { available?: number } }).details?.available,
+      ).toBe(2);
 
-      const soldOut = await createTestEvent(prisma, { totalSeats: 10, seatsAvailable: 0 });
+      const soldOut = await createTestEvent(prisma, {
+        totalSeats: 10,
+        seatsAvailable: 0,
+      });
       await request(app.getHttpServer())
         .post(`/api/events/${soldOut.id}/book`)
         .set('Authorization', `Bearer ${userToken}`)
@@ -157,7 +172,9 @@ describe('Bookings, Cancellation & Add Seats (M3)', () => {
         .set('Authorization', `Bearer ${userToken}`)
         .send({ tickets: 1 })
         .expect(409);
-      expect((pastRes.body as { code: string }).code).toBe('EVENT_ALREADY_STARTED');
+      expect((pastRes.body as { code: string }).code).toBe(
+        'EVENT_ALREADY_STARTED',
+      );
 
       const deleted = await createTestEvent(prisma, { deletedAt: new Date() });
       await request(app.getHttpServer())
@@ -170,7 +187,10 @@ describe('Bookings, Cancellation & Add Seats (M3)', () => {
 
   describe('POST /api/bookings/:id/cancel & GET /api/bookings/me', () => {
     it('cancels a booking atomically, restores seats, and blocks duplicate cancel', async () => {
-      const ev = await createTestEvent(prisma, { totalSeats: 10, seatsAvailable: 10 });
+      const ev = await createTestEvent(prisma, {
+        totalSeats: 10,
+        seatsAvailable: 10,
+      });
 
       const bookRes = await request(app.getHttpServer())
         .post(`/api/events/${ev.id}/book`)
@@ -185,21 +205,30 @@ describe('Bookings, Cancellation & Add Seats (M3)', () => {
         .expect(200);
       expect((cancelRes.body as { status: string }).status).toBe('CANCELLED');
 
-      const afterCancel = await prisma.event.findUniqueOrThrow({ where: { id: ev.id } });
+      const afterCancel = await prisma.event.findUniqueOrThrow({
+        where: { id: ev.id },
+      });
       expect(afterCancel.seatsAvailable).toBe(10);
 
       const dupCancel = await request(app.getHttpServer())
         .post(`/api/bookings/${bookingId}/cancel`)
         .set('Authorization', `Bearer ${userToken}`)
         .expect(409);
-      expect((dupCancel.body as { code: string }).code).toBe('BOOKING_ALREADY_CANCELLED');
+      expect((dupCancel.body as { code: string }).code).toBe(
+        'BOOKING_ALREADY_CANCELLED',
+      );
 
-      const afterDup = await prisma.event.findUniqueOrThrow({ where: { id: ev.id } });
+      const afterDup = await prisma.event.findUniqueOrThrow({
+        where: { id: ev.id },
+      });
       expect(afterDup.seatsAvailable).toBe(10);
     });
 
     it('returns 403 NOT_BOOKING_OWNER when another user tries to cancel', async () => {
-      const ev = await createTestEvent(prisma, { totalSeats: 10, seatsAvailable: 10 });
+      const ev = await createTestEvent(prisma, {
+        totalSeats: 10,
+        seatsAvailable: 10,
+      });
       const bookRes = await request(app.getHttpServer())
         .post(`/api/events/${ev.id}/book`)
         .set('Authorization', `Bearer ${userToken}`)
@@ -215,7 +244,10 @@ describe('Bookings, Cancellation & Add Seats (M3)', () => {
     });
 
     it('rejects cancellation after event start with 409 EVENT_ALREADY_STARTED', async () => {
-      const ev = await createTestEvent(prisma, { totalSeats: 10, seatsAvailable: 10 });
+      const ev = await createTestEvent(prisma, {
+        totalSeats: 10,
+        seatsAvailable: 10,
+      });
       const bookRes = await request(app.getHttpServer())
         .post(`/api/events/${ev.id}/book`)
         .set('Authorization', `Bearer ${userToken}`)
@@ -237,7 +269,10 @@ describe('Bookings, Cancellation & Add Seats (M3)', () => {
     });
 
     it('still shows bookings in GET /api/bookings/me when a past event is soft-deleted', async () => {
-      const ev = await createTestEvent(prisma, { totalSeats: 10, seatsAvailable: 10 });
+      const ev = await createTestEvent(prisma, {
+        totalSeats: 10,
+        seatsAvailable: 10,
+      });
       await request(app.getHttpServer())
         .post(`/api/events/${ev.id}/book`)
         .set('Authorization', `Bearer ${userToken}`)
@@ -266,7 +301,10 @@ describe('Bookings, Cancellation & Add Seats (M3)', () => {
 
   describe('POST /api/events/:id/add-seats & Delete Guard', () => {
     it('enforces ADMIN role on add-seats and increments totalSeats and seatsAvailable', async () => {
-      const ev = await createTestEvent(prisma, { totalSeats: 50, seatsAvailable: 10 });
+      const ev = await createTestEvent(prisma, {
+        totalSeats: 50,
+        seatsAvailable: 10,
+      });
 
       await request(app.getHttpServer())
         .post(`/api/events/${ev.id}/add-seats`)
@@ -286,7 +324,10 @@ describe('Bookings, Cancellation & Add Seats (M3)', () => {
     });
 
     it('blocks DELETE /api/events/:id with 409 when future confirmed bookings exist, succeeds after cancel', async () => {
-      const ev = await createTestEvent(prisma, { totalSeats: 10, seatsAvailable: 10 });
+      const ev = await createTestEvent(prisma, {
+        totalSeats: 10,
+        seatsAvailable: 10,
+      });
       const bookRes = await request(app.getHttpServer())
         .post(`/api/events/${ev.id}/book`)
         .set('Authorization', `Bearer ${userToken}`)
@@ -298,7 +339,9 @@ describe('Bookings, Cancellation & Add Seats (M3)', () => {
         .delete(`/api/events/${ev.id}`)
         .set('Authorization', `Bearer ${adminToken}`)
         .expect(409);
-      expect((delBlocked.body as { code: string }).code).toBe('EVENT_HAS_ACTIVE_BOOKINGS');
+      expect((delBlocked.body as { code: string }).code).toBe(
+        'EVENT_HAS_ACTIVE_BOOKINGS',
+      );
 
       await request(app.getHttpServer())
         .post(`/api/bookings/${bookingId}/cancel`)
@@ -314,7 +357,10 @@ describe('Bookings, Cancellation & Add Seats (M3)', () => {
 
   describe('Database CHECK constraints', () => {
     it('rejects raw SQL attempts that violate seats or booking invariants', async () => {
-      const ev = await createTestEvent(prisma, { totalSeats: 5, seatsAvailable: 5 });
+      const ev = await createTestEvent(prisma, {
+        totalSeats: 5,
+        seatsAvailable: 5,
+      });
 
       await expect(
         prisma.$executeRaw`UPDATE events SET seats_available = -1 WHERE id = ${ev.id}::uuid`,

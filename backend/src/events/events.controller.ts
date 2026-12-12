@@ -3,6 +3,8 @@ import {
   Controller,
   Delete,
   Get,
+  HttpCode,
+  HttpStatus,
   Param,
   ParseUUIDPipe,
   Post,
@@ -12,6 +14,7 @@ import {
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Roles } from '../common/decorators/roles.decorator';
 import { Role } from '../generated/prisma/client';
+import { AddSeatsDto } from './dto/add-seats.dto';
 import { CreateEventDto } from './dto/create-event.dto';
 import { SearchEventsDto } from './dto/search-events.dto';
 import { UpdateEventDto } from './dto/update-event.dto';
@@ -62,6 +65,17 @@ export class EventsController {
     @Body() dto: UpdateEventDto,
   ): Promise<EventResponse> {
     return this.eventsService.update(id, dto);
+  }
+
+  @Post(':id/add-seats')
+  @Roles(Role.ADMIN)
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Add seats to an event (Admin only)' })
+  addSeats(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Body() dto: AddSeatsDto,
+  ): Promise<EventResponse> {
+    return this.eventsService.addSeats(id, dto.seats);
   }
 
   @Delete(':id')

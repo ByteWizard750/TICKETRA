@@ -42,11 +42,16 @@ describe('Bookings Concurrency (M3)', () => {
   });
 
   it('prevents overselling under 20 simultaneous booking requests for 5 seats', async () => {
-    const ev = await createTestEvent(prisma, { totalSeats: 5, seatsAvailable: 5 });
+    const ev = await createTestEvent(prisma, {
+      totalSeats: 5,
+      seatsAvailable: 5,
+    });
 
     const users = await Promise.all(
       Array.from({ length: 20 }, (_, idx) =>
-        createTestUser(prisma, jwtService, { email: `buyer-${idx}@example.com` }),
+        createTestUser(prisma, jwtService, {
+          email: `buyer-${idx}@example.com`,
+        }),
       ),
     );
 
@@ -65,7 +70,9 @@ describe('Bookings Concurrency (M3)', () => {
     expect(created).toHaveLength(5);
     expect(conflicts).toHaveLength(15);
 
-    const refreshed = await prisma.event.findUniqueOrThrow({ where: { id: ev.id } });
+    const refreshed = await prisma.event.findUniqueOrThrow({
+      where: { id: ev.id },
+    });
     expect(refreshed.seatsAvailable).toBe(0);
 
     const confirmedCount = await prisma.booking.count({
@@ -75,7 +82,10 @@ describe('Bookings Concurrency (M3)', () => {
   });
 
   it('restores seats exactly once under 10 concurrent cancel requests for the same booking', async () => {
-    const ev = await createTestEvent(prisma, { totalSeats: 10, seatsAvailable: 10 });
+    const ev = await createTestEvent(prisma, {
+      totalSeats: 10,
+      seatsAvailable: 10,
+    });
     const { token } = await createTestUser(prisma, jwtService, {
       email: 'canceller@example.com',
     });
@@ -101,12 +111,17 @@ describe('Bookings Concurrency (M3)', () => {
     expect(succeeded).toHaveLength(1);
     expect(rejected).toHaveLength(9);
 
-    const refreshed = await prisma.event.findUniqueOrThrow({ where: { id: ev.id } });
+    const refreshed = await prisma.event.findUniqueOrThrow({
+      where: { id: ev.id },
+    });
     expect(refreshed.seatsAvailable).toBe(10);
   });
 
   it('yields one consistent outcome when booking and soft-delete race', async () => {
-    const ev = await createTestEvent(prisma, { totalSeats: 10, seatsAvailable: 10 });
+    const ev = await createTestEvent(prisma, {
+      totalSeats: 10,
+      seatsAvailable: 10,
+    });
     const { token } = await createTestUser(prisma, jwtService, {
       email: 'racer@example.com',
     });
@@ -121,8 +136,12 @@ describe('Bookings Concurrency (M3)', () => {
         .set('Authorization', `Bearer ${adminToken}`),
     ]);
 
-    const refreshed = await prisma.event.findUniqueOrThrow({ where: { id: ev.id } });
-    const bookingsCount = await prisma.booking.count({ where: { eventId: ev.id } });
+    const refreshed = await prisma.event.findUniqueOrThrow({
+      where: { id: ev.id },
+    });
+    const bookingsCount = await prisma.booking.count({
+      where: { eventId: ev.id },
+    });
 
     if (bookRes.status === 201) {
       expect(delRes.status).toBe(409);

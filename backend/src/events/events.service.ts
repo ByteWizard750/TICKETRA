@@ -5,7 +5,12 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { ClockService } from '../common/clock/clock.module';
-import { Event, EventCategory, Prisma } from '../generated/prisma/client';
+import {
+  BookingStatus,
+  Event,
+  EventCategory,
+  Prisma,
+} from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateEventDto } from './dto/create-event.dto';
 import { SearchEventsDto } from './dto/search-events.dto';
@@ -124,11 +129,50 @@ export class EventsService {
     }
   }
 
+  async addSeats(id: string, seats: number): Promise<EventResponse> {
+    const updated = await this.prisma.$transaction(
+      async (tx) => {
+        await this.lockEvent(tx, id);
+        return tx.event.update({
+          where: { id },
+          data: {
+            totalSeats: { increment: seats },
+            seatsAvailable: { increment: seats },
+          },
+        });
+      },
+      {
+        isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted,
+        maxWait: 5000,
+        timeout: 10000,
+      },
+    );
+
+    return this.toResponse(updated);
+  }
+
   async softDelete(id: string): Promise<{ id: string; deletedAt: Date }> {
     const now = this.clock.now();
     const deleted = await this.prisma.$transaction(
       async (tx) => {
         await this.lockEvent(tx, id);
+
+        const activeBookings = await tx.booking.count({
+          where: {
+            eventId: id,
+            status: BookingStatus.CONFIRMED,
+            event: { dateTime: { gt: now } },
+          },
+        });
+
+        if (activeBookings > 0) {
+          throw new ConflictException({
+            code: 'EVENT_HAS_ACTIVE_BOOKINGS',
+            message:
+              'Cannot delete an upcoming event that has confirmed bookings',
+          });
+        }
+
         return tx.event.update({
           where: { id },
           data: { deletedAt: now },
