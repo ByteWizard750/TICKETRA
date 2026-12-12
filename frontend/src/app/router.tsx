@@ -2,6 +2,7 @@ import { createBrowserRouter } from 'react-router';
 import { NotFound } from '../components/NotFound';
 import { AdminEventsPage } from '../features/admin/AdminEventsPage';
 import { AdminLayout } from '../features/admin/AdminLayout';
+import { EventFormPage } from '../features/admin/EventFormPage';
 import { LoginPage } from '../features/auth/LoginPage';
 import { RegisterPage } from '../features/auth/RegisterPage';
 import { RequireAdmin } from '../features/auth/RequireAdmin';
@@ -45,21 +46,11 @@ export const router = createBrowserRouter([
                   },
                   {
                     path: '/admin/events/new',
-                    element: (
-                      <PlaceholderPage
-                        title="New Event"
-                        subtitle="Event creation form will be implemented in M7.1."
-                      />
-                    ),
+                    element: <EventFormPage />,
                   },
                   {
                     path: '/admin/events/:id/edit',
-                    element: (
-                      <PlaceholderPage
-                        title="Edit Event"
-                        subtitle="Event editing form will be implemented in M7.1."
-                      />
-                    ),
+                    element: <EventFormPage />,
                   },
                   {
                     path: '/admin/audit',
