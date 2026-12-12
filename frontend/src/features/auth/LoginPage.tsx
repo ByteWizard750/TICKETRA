@@ -8,6 +8,7 @@ import { PageHeading } from '../../components/PageHeading';
 import { login } from '../../lib/api/auth';
 import { errorCopy } from '../../lib/errorCopy';
 import { validateEmail, validateLoginPassword } from '../../lib/validation';
+import { AuthSpecimen } from './AuthSpecimen';
 import { PasswordToggle } from './PasswordToggle';
 import { useAuth } from './useAuth';
 
@@ -64,74 +65,80 @@ export function LoginPage() {
   const serverCopy = mutation.error ? errorCopy(mutation.error) : null;
 
   return (
-    <section className="mx-auto max-w-[440px] py-10 md:py-16">
-      <PageHeading
-        kicker="The Programme · Box Office"
-        title="Sign in"
-        standfirst="Sign in to see what's on."
-        size="xl"
-      />
-
-      <div className="my-6 border-t border-ink/25" />
-
-      <form noValidate onSubmit={handleSubmit} className="space-y-5">
-        {serverCopy && (
-          <ErrorPanel
-            heading={serverCopy.heading}
-            message={serverCopy.message}
-            requestId={serverCopy.requestId}
+    <section className="mx-auto max-w-[1040px] py-10 md:py-16">
+      <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[minmax(0,440px)_1fr] lg:gap-16">
+        <div>
+          <PageHeading
+            kicker="The Programme · Box Office"
+            title="Sign in"
+            standfirst="Sign in to see what's on."
+            size="xl"
           />
-        )}
 
-        <Field
-          id="login-email"
-          label="Email"
-          type="email"
-          name="email"
-          autoComplete="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          onBlur={() => setTouched((t) => ({ ...t, email: true }))}
-          error={emailError}
-        />
+          <div className="my-6 border-t border-ink/25" />
 
-        <Field
-          id="login-password"
-          label="Password"
-          type={showPassword ? 'text' : 'password'}
-          name="password"
-          autoComplete="current-password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          onBlur={() => setTouched((t) => ({ ...t, password: true }))}
-          error={passwordError}
-          trailing={
-            <PasswordToggle
-              visible={showPassword}
-              onToggle={() => setShowPassword((prev) => !prev)}
+          <form noValidate onSubmit={handleSubmit} className="space-y-5">
+            {serverCopy && (
+              <ErrorPanel
+                heading={serverCopy.heading}
+                message={serverCopy.message}
+                requestId={serverCopy.requestId}
+              />
+            )}
+
+            <Field
+              id="login-email"
+              label="Email"
+              type="email"
+              name="email"
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              onBlur={() => setTouched((t) => ({ ...t, email: true }))}
+              error={emailError}
             />
-          }
-        />
 
-        <Button
-          type="submit"
-          variant="primary"
-          disabled={mutation.isPending}
-          className="w-full"
-        >
-          {mutation.isPending ? 'Signing in…' : 'Sign in'}
-        </Button>
-      </form>
+            <Field
+              id="login-password"
+              label="Password"
+              type={showPassword ? 'text' : 'password'}
+              name="password"
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              onBlur={() => setTouched((t) => ({ ...t, password: true }))}
+              error={passwordError}
+              trailing={
+                <PasswordToggle
+                  visible={showPassword}
+                  onToggle={() => setShowPassword((prev) => !prev)}
+                />
+              }
+            />
 
-      <p className="mt-6 border-t border-ink/25 pt-5 text-[14px] text-ink-soft">
-        New to The Programme?{' '}
-        <Link
-          to="/register"
-          className="font-medium text-ink underline decoration-ink/40 underline-offset-4 hover:text-vermilion-deep hover:decoration-vermilion-deep"
-        >
-          Create an account
-        </Link>
-      </p>
+            <Button
+              type="submit"
+              variant="primary"
+              disabled={mutation.isPending}
+              className="w-full"
+            >
+              {mutation.isPending ? 'Signing in…' : 'Sign in'}
+            </Button>
+          </form>
+
+          <p className="mt-6 border-t border-ink/25 pt-5 text-[14px] text-ink-soft">
+            New to The Programme?{' '}
+            <Link
+              to="/register"
+              className="font-medium text-ink underline decoration-ink/40 underline-offset-4 hover:text-vermilion-deep hover:decoration-vermilion-deep"
+            >
+              Create an account
+            </Link>
+          </p>
+        </div>
+
+        <AuthSpecimen />
+      </div>
     </section>
   );
 }

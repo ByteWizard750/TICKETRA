@@ -6,6 +6,7 @@ export interface PaginationProps {
   total: number;
   onPageChange: (nextPage: number) => void;
   disabled?: boolean;
+  itemLabel?: [string, string];
 }
 
 export function Pagination({
@@ -14,9 +15,10 @@ export function Pagination({
   total,
   onPageChange,
   disabled = false,
+  itemLabel = ['event', 'events'],
 }: PaginationProps) {
   const safeTotalPages = Math.max(1, totalPages);
-  const countLabel = `${total} ${total === 1 ? 'event' : 'events'}`;
+  const countLabel = `${total} ${total === 1 ? itemLabel[0] : itemLabel[1]}`;
 
   return (
     <nav
