@@ -310,4 +310,27 @@ describe('Idempotency (M4)', () => {
     expect(replay.headers['idempotency-replayed']).toBe('true');
     expect((replay.body as { id: string }).id).toBe(firstId);
   });
+
+  it('enforces idempotency CHECK constraints at database level', async () => {
+    const ev = await createTestEvent(prisma, {
+      totalSeats: 10,
+      seatsAvailable: 10,
+    });
+    const first = await request(app.getHttpServer())
+      .post(`/api/events/${ev.id}/book`)
+      .set('Authorization', `Bearer ${userToken}`)
+      .send({ tickets: 1 })
+      .expect(201);
+    const bookingId = (first.body as { id: string }).id;
+
+    // Pair invariant: idempotency_key without request_fingerprint must fail
+    await expect(
+      prisma.$executeRaw`UPDATE bookings SET idempotency_key = 'valid-key-123' WHERE id = ${bookingId}::uuid`,
+    ).rejects.toThrow();
+
+    // Length invariant: key < 8 chars even with fingerprint must fail
+    await expect(
+      prisma.$executeRaw`UPDATE bookings SET idempotency_key = 'short', request_fingerprint = repeat('a', 64) WHERE id = ${bookingId}::uuid`,
+    ).rejects.toThrow();
+  });
 });
