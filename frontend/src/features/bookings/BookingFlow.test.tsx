@@ -106,7 +106,7 @@ describe('Event Detail & Booking Flow (M6.5)', () => {
     // AdmitStub shows booking ref, confirmed status, and server totalPrice
     expect(await screen.findByText(/CONFIRMED/)).toBeInTheDocument();
     expect(screen.getByText(/Ref 7F3A92C1/)).toBeInTheDocument();
-    expect(screen.getByText(/ADMIT 2/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/ADMIT 2/i).length).toBeGreaterThanOrEqual(1);
     expect(screen.getByRole('link', { name: /View in My Bookings/i })).toHaveAttribute(
       'href',
       '/bookings',

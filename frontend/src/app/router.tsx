@@ -5,6 +5,7 @@ import { RegisterPage } from '../features/auth/RegisterPage';
 import { RequireAdmin } from '../features/auth/RequireAdmin';
 import { RequireAuth } from '../features/auth/RequireAuth';
 import { BrowsePage } from '../features/events/BrowsePage';
+import { EventDetailPage } from '../features/events/EventDetailPage';
 import { AuthShell, PlaceholderPage, RouteErrorFallback } from './RouteShells';
 
 export const router = createBrowserRouter([
@@ -23,12 +24,7 @@ export const router = createBrowserRouter([
           },
           {
             path: '/events/:id',
-            element: (
-              <PlaceholderPage
-                title="Event Detail"
-                subtitle="Seat availability and ticket reservation will appear here."
-              />
-            ),
+            element: <EventDetailPage />,
           },
           {
             path: '/bookings',

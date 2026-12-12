@@ -235,7 +235,7 @@ describe('BrowsePage & Event Discovery (M6.4)', () => {
     });
 
     expect(await screen.findByText(/Page 2 of 3/i)).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Book' }));
+    await user.click(screen.getByRole('link', { name: 'Midnight Ragas' }));
     expect(await screen.findByRole('heading', { name: 'Event Detail Route' })).toBeInTheDocument();
   });
 });
