@@ -24,6 +24,14 @@ export interface AuthResponse {
   user: PublicUser;
 }
 
+const USER_PUBLIC_SELECT = {
+  id: true,
+  email: true,
+  name: true,
+  role: true,
+  createdAt: true,
+} as const;
+
 @Injectable()
 export class AuthService {
   constructor(
@@ -34,8 +42,10 @@ export class AuthService {
 
   async register(dto: RegisterDto): Promise<AuthResponse> {
     const email = dto.email.trim().toLowerCase();
-    const rounds = this.getBcryptRounds();
-    const passwordHash = await bcrypt.hash(dto.password, rounds);
+    const passwordHash = await bcrypt.hash(
+      dto.password,
+      this.getBcryptRounds(),
+    );
 
     try {
       const user = await this.prisma.user.create({
@@ -45,13 +55,7 @@ export class AuthService {
           name: dto.name.trim(),
           role: Role.USER,
         },
-        select: {
-          id: true,
-          email: true,
-          name: true,
-          role: true,
-          createdAt: true,
-        },
+        select: USER_PUBLIC_SELECT,
       });
 
       const accessToken = await this.signToken(user);
@@ -75,24 +79,12 @@ export class AuthService {
     const user = await this.prisma.user.findUnique({
       where: { email },
       select: {
-        id: true,
-        email: true,
-        name: true,
-        role: true,
-        createdAt: true,
+        ...USER_PUBLIC_SELECT,
         passwordHash: true,
       },
     });
 
-    if (!user) {
-      throw new UnauthorizedException({
-        code: 'INVALID_CREDENTIALS',
-        message: 'Invalid email or password',
-      });
-    }
-
-    const matches = await bcrypt.compare(dto.password, user.passwordHash);
-    if (!matches) {
+    if (!user || !(await bcrypt.compare(dto.password, user.passwordHash))) {
       throw new UnauthorizedException({
         code: 'INVALID_CREDENTIALS',
         message: 'Invalid email or password',
@@ -114,13 +106,7 @@ export class AuthService {
   async getMe(userId: string): Promise<PublicUser> {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
-      select: {
-        id: true,
-        email: true,
-        name: true,
-        role: true,
-        createdAt: true,
-      },
+      select: USER_PUBLIC_SELECT,
     });
 
     if (!user) {
