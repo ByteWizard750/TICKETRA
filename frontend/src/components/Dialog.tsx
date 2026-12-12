@@ -5,10 +5,18 @@ export interface DialogProps {
   onClose: () => void;
   titleId: string;
   title: string;
+  mobileSheet?: boolean;
   children: ReactNode;
 }
 
-export function Dialog({ open, onClose, titleId, title, children }: DialogProps) {
+export function Dialog({
+  open,
+  onClose,
+  titleId,
+  title,
+  mobileSheet = false,
+  children,
+}: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
 
@@ -45,7 +53,11 @@ export function Dialog({ open, onClose, titleId, title, children }: DialogProps)
         e.preventDefault();
         onClose();
       }}
-      className="m-auto w-[min(520px,calc(100vw-2rem))] border border-ink border-t-4 bg-paper p-6 text-ink backdrop:bg-ink/50"
+      className={`${
+        mobileSheet
+          ? 'mb-0 mt-auto w-full max-w-full sm:m-auto sm:w-[min(520px,calc(100vw-2rem))]'
+          : 'm-auto w-[min(520px,calc(100vw-2rem))]'
+      } border border-ink border-t-4 bg-paper p-6 text-ink backdrop:bg-ink/50`}
     >
       <div className="flex items-start justify-between gap-4 border-b border-ink/25 pb-3">
         <h2 id={titleId} className="font-display text-2xl font-normal text-ink">

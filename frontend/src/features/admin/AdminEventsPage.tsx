@@ -9,9 +9,10 @@ import { Pagination } from '../../components/Pagination';
 import { Skeleton } from '../../components/Skeleton';
 import { listEvents, searchEvents } from '../../lib/api/events';
 import { queryKeys } from '../../lib/api/queryKeys';
-import type { EventCategory } from '../../lib/api/types';
+import type { EventCategory, EventResponse } from '../../lib/api/types';
 import { errorCopy } from '../../lib/errorCopy';
 import { CATEGORY_OPTIONS, readPageFromSearchParams } from '../events/eventFilters';
+import { AddSeatsDialog } from './AddSeatsDialog';
 import { AdminEventLedger } from './AdminEventLedger';
 
 const VALID_CATEGORIES = new Set<string>(['CONCERT', 'CONFERENCE', 'SPORTS', 'THEATRE', 'OTHER']);
@@ -24,6 +25,7 @@ export function AdminEventsPage() {
   const categoryFilter = VALID_CATEGORIES.has(rawCat) ? (rawCat as EventCategory) : '';
 
   const [draftName, setDraftName] = useState(nameFilter);
+  const [addSeatsTarget, setAddSeatsTarget] = useState<EventResponse | null>(null);
 
   const hasFilters = Boolean(nameFilter.trim() || categoryFilter);
   const queryParams = {
@@ -159,7 +161,11 @@ export function AdminEventsPage() {
         </div>
       ) : (
         <>
-          <AdminEventLedger items={items} now={now} />
+          <AdminEventLedger
+            items={items}
+            now={now}
+            onAddSeats={(ev) => setAddSeatsTarget(ev)}
+          />
           {meta ? (
             <Pagination
               page={meta.page}
@@ -171,6 +177,13 @@ export function AdminEventsPage() {
           ) : null}
         </>
       )}
+
+      <AddSeatsDialog
+        key={addSeatsTarget?.id ?? 'none'}
+        event={addSeatsTarget}
+        open={addSeatsTarget !== null}
+        onClose={() => setAddSeatsTarget(null)}
+      />
     </section>
   );
 }
