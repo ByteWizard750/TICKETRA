@@ -101,7 +101,7 @@ describe('Admin Shell & Event Ledger (M7.0)', () => {
     expect(screen.getByText(/upcoming non-deleted events/i)).toBeInTheDocument();
 
     // Ledger columns & row values
-    expect(screen.getAllByText('EVT-0042').length).toBeGreaterThanOrEqual(1);
+    expect((await screen.findAllByText('EVT-0042')).length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText('Midnight Ragas').length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText('128 / 500').length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText('₹1,200.00').length).toBeGreaterThanOrEqual(1);
@@ -143,13 +143,17 @@ describe('Admin Shell & Event Ledger (M7.0)', () => {
     });
 
     expect(await screen.findByText(/No upcoming events match/i)).toBeInTheDocument();
+  });
 
-    // Error state on clear -> Retry
+  it('renders error panel with Retry on initial load failure', async () => {
+    const user = userEvent.setup();
+    setToken('admin-jwt');
+    mockGetMe.mockResolvedValueOnce(fixtureAdmin);
     mockListEvents
       .mockRejectedValueOnce(new ApiError(500, 'INTERNAL_ERROR', 'Server error', 'req-adm'))
       .mockResolvedValueOnce(paginatedResponse);
 
-    await user.click(screen.getByRole('button', { name: 'Clear' }));
+    renderAdminApp('/admin');
     expect(await screen.findByRole('button', { name: 'Retry' })).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Retry' }));

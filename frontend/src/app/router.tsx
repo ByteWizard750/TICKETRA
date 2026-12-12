@@ -1,5 +1,7 @@
 import { createBrowserRouter } from 'react-router';
 import { NotFound } from '../components/NotFound';
+import { AdminEventsPage } from '../features/admin/AdminEventsPage';
+import { AdminLayout } from '../features/admin/AdminLayout';
 import { LoginPage } from '../features/auth/LoginPage';
 import { RegisterPage } from '../features/auth/RegisterPage';
 import { RequireAdmin } from '../features/auth/RequireAdmin';
@@ -35,13 +37,40 @@ export const router = createBrowserRouter([
             element: <RequireAdmin />,
             children: [
               {
-                path: '/admin',
-                element: (
-                  <PlaceholderPage
-                    title="Admin Ledger"
-                    subtitle="Programme event management and audit log will appear here."
-                  />
-                ),
+                element: <AdminLayout />,
+                children: [
+                  {
+                    path: '/admin',
+                    element: <AdminEventsPage />,
+                  },
+                  {
+                    path: '/admin/events/new',
+                    element: (
+                      <PlaceholderPage
+                        title="New Event"
+                        subtitle="Event creation form will be implemented in M7.1."
+                      />
+                    ),
+                  },
+                  {
+                    path: '/admin/events/:id/edit',
+                    element: (
+                      <PlaceholderPage
+                        title="Edit Event"
+                        subtitle="Event editing form will be implemented in M7.1."
+                      />
+                    ),
+                  },
+                  {
+                    path: '/admin/audit',
+                    element: (
+                      <PlaceholderPage
+                        title="Audit Log"
+                        subtitle="Audit log viewer will be implemented in M7.3."
+                      />
+                    ),
+                  },
+                ],
               },
             ],
           },
