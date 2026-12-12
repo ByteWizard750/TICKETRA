@@ -1,0 +1,158 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter, Route, Routes } from 'react-router';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { ApiError } from '../../lib/api/errors';
+import type { EventResponse, Paginated } from '../../lib/api/types';
+import { clearToken, setToken } from '../../lib/api/tokenStore';
+import { fixtureAdmin, fixtureEvent, fixtureUser } from '../../test/fixtures';
+
+const mockListEvents = vi.fn();
+const mockSearchEvents = vi.fn();
+const mockGetMe = vi.fn();
+
+vi.mock('../../lib/api/events', () => ({
+  listEvents: (...args: unknown[]) => mockListEvents(...args),
+  searchEvents: (...args: unknown[]) => mockSearchEvents(...args),
+}));
+
+vi.mock('../../lib/api/auth', () => ({
+  register: vi.fn(),
+  login: vi.fn(),
+  getMe: (...args: unknown[]) => mockGetMe(...args),
+}));
+
+import { AuthProvider } from '../auth/AuthProvider';
+import { RequireAdmin } from '../auth/RequireAdmin';
+import { RequireAuth } from '../auth/RequireAuth';
+import { AdminEventsPage } from './AdminEventsPage';
+import { AdminLayout } from './AdminLayout';
+
+const upcomingEvent: EventResponse = {
+  ...fixtureEvent,
+  id: 'evt-admin-1',
+  code: 'EVT-0042',
+  name: 'Midnight Ragas',
+  venue: 'Riverside Hall',
+  category: 'CONCERT',
+  dateTime: '2099-12-19T14:00:00.000Z',
+  ticketPrice: 1200,
+  totalSeats: 500,
+  seatsAvailable: 128,
+};
+
+const paginatedResponse: Paginated<EventResponse> = {
+  items: [upcomingEvent],
+  meta: { page: 1, limit: 12, total: 1, totalPages: 1 },
+};
+
+function renderAdminApp(initialEntry = '/admin') {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+  });
+
+  return render(
+    <QueryClientProvider client={client}>
+      <MemoryRouter initialEntries={[initialEntry]}>
+        <AuthProvider>
+          <Routes>
+            <Route element={<RequireAuth />}>
+              <Route element={<RequireAdmin />}>
+                <Route element={<AdminLayout />}>
+                  <Route path="/admin" element={<AdminEventsPage />} />
+                  <Route path="/admin/audit" element={<h1>Audit Log Route</h1>} />
+                </Route>
+              </Route>
+            </Route>
+          </Routes>
+        </AuthProvider>
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+}
+
+describe('Admin Shell & Event Ledger (M7.0)', () => {
+  beforeEach(() => {
+    clearToken();
+    mockListEvents.mockReset();
+    mockSearchEvents.mockReset();
+    mockGetMe.mockReset();
+  });
+
+  it('blocks USER accounts from /admin with no-access screen', async () => {
+    setToken('user-jwt');
+    mockGetMe.mockResolvedValueOnce(fixtureUser);
+
+    renderAdminApp('/admin');
+
+    expect(await screen.findByText("You don't have access to that page.")).toBeInTheDocument();
+    expect(mockListEvents).not.toHaveBeenCalled();
+  });
+
+  it('renders admin ledger with Code, Event, Date, Seats, Price, Status, actions, and upcoming-only note', async () => {
+    setToken('admin-jwt');
+    mockGetMe.mockResolvedValueOnce(fixtureAdmin);
+    mockListEvents.mockResolvedValueOnce(paginatedResponse);
+
+    renderAdminApp('/admin');
+
+    expect(await screen.findByRole('heading', { name: 'Events' })).toBeInTheDocument();
+    expect(screen.getByText(/upcoming non-deleted events/i)).toBeInTheDocument();
+
+    // Ledger columns & row values
+    expect(screen.getAllByText('EVT-0042').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('Midnight Ragas').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('128 / 500').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('₹1,200.00').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('ON SALE').length).toBeGreaterThanOrEqual(1);
+
+    // Row actions
+    expect(screen.getAllByRole('link', { name: 'Edit' }).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByRole('button', { name: 'Add Seats' }).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByRole('button', { name: 'Delete' }).length).toBeGreaterThanOrEqual(1);
+
+    const historyLinks = screen.getAllByRole('link', { name: 'History' });
+    expect(historyLinks[0]).toHaveAttribute(
+      'href',
+      '/admin/audit?entityType=EVENT&entityId=evt-admin-1',
+    );
+  });
+
+  it('filters admin events via GET /events/search and handles empty/error states with Retry', async () => {
+    const user = userEvent.setup();
+    setToken('admin-jwt');
+    mockGetMe.mockResolvedValueOnce(fixtureAdmin);
+    mockListEvents.mockResolvedValueOnce(paginatedResponse);
+    mockSearchEvents.mockResolvedValueOnce({
+      items: [],
+      meta: { page: 1, limit: 12, total: 0, totalPages: 1 },
+    });
+
+    renderAdminApp('/admin');
+    await screen.findAllByText('Midnight Ragas');
+
+    await user.type(screen.getByLabelText('Search events'), 'Jazz');
+    await user.click(screen.getByRole('button', { name: 'Filter' }));
+
+    await waitFor(() => {
+      expect(mockSearchEvents).toHaveBeenCalledWith(
+        { name: 'Jazz', page: 1, limit: 12 },
+        expect.anything(),
+      );
+    });
+
+    expect(await screen.findByText(/No upcoming events match/i)).toBeInTheDocument();
+
+    // Error state on clear -> Retry
+    mockListEvents
+      .mockRejectedValueOnce(new ApiError(500, 'INTERNAL_ERROR', 'Server error', 'req-adm'))
+      .mockResolvedValueOnce(paginatedResponse);
+
+    await user.click(screen.getByRole('button', { name: 'Clear' }));
+    expect(await screen.findByRole('button', { name: 'Retry' })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Retry' }));
+    expect((await screen.findAllByText('Midnight Ragas')).length).toBeGreaterThanOrEqual(1);
+  });
+});
