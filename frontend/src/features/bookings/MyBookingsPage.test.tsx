@@ -218,4 +218,30 @@ describe('MyBookingsPage & Cancellation (M6.6)', () => {
 
     expect(await screen.findByText(/You haven't booked any tickets yet/i)).toBeInTheDocument();
   });
+
+  it('preserves exact server order and renders per-tab empty state', async () => {
+    const user = userEvent.setup();
+    const first: BookingResponse = {
+      ...upcomingBooking,
+      id: 'bkg-first',
+      event: { ...upcomingBooking.event, name: 'First Returned Event' },
+    };
+    const second: BookingResponse = {
+      ...upcomingBooking,
+      id: 'bkg-second',
+      event: { ...upcomingBooking.event, name: 'Second Returned Event' },
+    };
+    mockGetMyBookings.mockResolvedValueOnce([second, first]);
+
+    renderMyBookings();
+    await screen.findByText('Second Returned Event');
+
+    const headings = screen
+      .getAllByRole('link')
+      .map((el) => el.textContent?.trim());
+    expect(headings).toEqual(['Second Returned Event', 'First Returned Event']);
+
+    await user.click(screen.getByRole('tab', { name: /Past/i }));
+    expect(screen.getByText('No past bookings.')).toBeInTheDocument();
+  });
 });
