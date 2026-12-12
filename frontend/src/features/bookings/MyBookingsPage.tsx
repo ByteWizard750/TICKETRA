@@ -80,7 +80,7 @@ export function MyBookingsPage() {
                 role="tab"
                 aria-selected={selected}
                 onClick={() => setActiveTab(tab.id)}
-                className={`min-h-[40px] border-b-2 pb-2 font-sans text-sm transition-colors ${
+                className={`min-h-[44px] border-b-2 pb-2 font-sans text-sm transition-colors ${
                   selected
                     ? 'border-ink font-semibold text-ink'
                     : 'border-transparent text-ink-soft hover:text-ink'

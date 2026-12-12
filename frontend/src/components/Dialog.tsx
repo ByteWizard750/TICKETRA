@@ -10,14 +10,26 @@ export interface DialogProps {
 
 export function Dialog({ open, onClose, titleId, title, children }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
-    if (open && !el.open) {
-      el.showModal();
-    } else if (!open && el.open) {
+    if (open) {
+      if (!previousFocusRef.current && document.activeElement instanceof HTMLElement) {
+        previousFocusRef.current = document.activeElement;
+      }
+      if (el && !el.open) {
+        el.showModal();
+      }
+      return;
+    }
+
+    if (el && el.open) {
       el.close();
+    }
+    if (previousFocusRef.current) {
+      previousFocusRef.current.focus();
+      previousFocusRef.current = null;
     }
   }, [open]);
 
@@ -43,7 +55,7 @@ export function Dialog({ open, onClose, titleId, title, children }: DialogProps)
           type="button"
           onClick={onClose}
           aria-label="Close dialog"
-          className="min-h-[36px] px-2 font-mono text-xs uppercase tracking-[0.12em] text-ink-soft hover:text-ink"
+          className="min-h-[44px] min-w-[44px] px-2 font-mono text-xs uppercase tracking-[0.12em] text-ink-soft hover:text-ink"
         >
           Close &times;
         </button>

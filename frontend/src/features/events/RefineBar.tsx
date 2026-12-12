@@ -126,7 +126,7 @@ export function RefineBar({ filters, onApply, onClear }: RefineBarProps) {
                   type="button"
                   aria-pressed={selected}
                   onClick={() => handleCategoryClick(opt.value)}
-                  className={`min-h-[36px] border-b-2 pb-1 font-sans text-sm transition-colors ${
+                  className={`min-h-[44px] border-b-2 pb-1 font-sans text-sm transition-colors ${
                     selected
                       ? 'border-ink font-semibold text-ink'
                       : 'border-transparent text-ink-soft hover:text-ink'
