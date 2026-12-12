@@ -14,6 +14,7 @@ import { errorCopy } from '../../lib/errorCopy';
 import { CATEGORY_OPTIONS, readPageFromSearchParams } from '../events/eventFilters';
 import { AddSeatsDialog } from './AddSeatsDialog';
 import { AdminEventLedger } from './AdminEventLedger';
+import { DeleteDialog } from './DeleteDialog';
 
 const VALID_CATEGORIES = new Set<string>(['CONCERT', 'CONFERENCE', 'SPORTS', 'THEATRE', 'OTHER']);
 
@@ -26,6 +27,7 @@ export function AdminEventsPage() {
 
   const [draftName, setDraftName] = useState(nameFilter);
   const [addSeatsTarget, setAddSeatsTarget] = useState<EventResponse | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<EventResponse | null>(null);
 
   const hasFilters = Boolean(nameFilter.trim() || categoryFilter);
   const queryParams = {
@@ -165,6 +167,7 @@ export function AdminEventsPage() {
             items={items}
             now={now}
             onAddSeats={(ev) => setAddSeatsTarget(ev)}
+            onDelete={(ev) => setDeleteTarget(ev)}
           />
           {meta ? (
             <Pagination
@@ -183,6 +186,13 @@ export function AdminEventsPage() {
         event={addSeatsTarget}
         open={addSeatsTarget !== null}
         onClose={() => setAddSeatsTarget(null)}
+      />
+
+      <DeleteDialog
+        key={deleteTarget?.id ?? 'none-del'}
+        event={deleteTarget}
+        open={deleteTarget !== null}
+        onClose={() => setDeleteTarget(null)}
       />
     </section>
   );
