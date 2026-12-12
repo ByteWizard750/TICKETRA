@@ -229,4 +229,31 @@ describe('Audit Logging (M5)', () => {
       prisma.$executeRaw`DELETE FROM audit_logs WHERE id = ${log.id}::uuid`,
     ).rejects.toThrow();
   });
+
+  it('does not log EVENT_DELETED on failed delete and never leaks sensitive credentials', async () => {
+    const ev = await createTestEvent(prisma, {
+      totalSeats: 5,
+      seatsAvailable: 5,
+    });
+    await request(app.getHttpServer())
+      .post(`/api/events/${ev.id}/book`)
+      .set('Authorization', `Bearer ${userToken}`)
+      .send({ tickets: 1 })
+      .expect(201);
+
+    await request(app.getHttpServer())
+      .delete(`/api/events/${ev.id}`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .expect(409);
+
+    const deletedCount = await prisma.auditLog.count({
+      where: { action: 'EVENT_DELETED', entityId: ev.id },
+    });
+    expect(deletedCount).toBe(0);
+
+    const allLogs = await prisma.auditLog.findMany();
+    const serialized = JSON.stringify(allLogs);
+    expect(serialized).not.toContain('passwordHash');
+    expect(serialized).not.toContain('Bearer ');
+  });
 });
