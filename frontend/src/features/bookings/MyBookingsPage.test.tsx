@@ -21,6 +21,7 @@ import { MyBookingsPage } from './MyBookingsPage';
 const upcomingBooking: BookingResponse = {
   ...fixtureBooking,
   id: 'bkg-1',
+  eventId: 'evt-1',
   tickets: 2,
   ticketPrice: 1200,
   totalPrice: 2400,
@@ -107,7 +108,7 @@ describe('MyBookingsPage & Cancellation (M6.6)', () => {
     renderMyBookings();
 
     expect(await screen.findByRole('heading', { name: 'My Bookings' })).toBeInTheDocument();
-    expect(screen.getByText('Midnight Ragas')).toBeInTheDocument();
+    expect(await screen.findByText('Midnight Ragas')).toBeInTheDocument();
     expect(screen.getByText('Morning Raga Workshop')).toBeInTheDocument();
     expect(screen.getByText('Harbour Jazz Trio')).toBeInTheDocument();
 
@@ -127,18 +128,18 @@ describe('MyBookingsPage & Cancellation (M6.6)', () => {
     expect(screen.getAllByRole('button', { name: 'Cancel booking' })).toHaveLength(1);
 
     // Tab filtering: Upcoming
-    await user.click(screen.getByRole('button', { name: /Upcoming/i }));
+    await user.click(screen.getByRole('tab', { name: /Upcoming/i }));
     expect(screen.getByText('Midnight Ragas')).toBeInTheDocument();
     expect(screen.queryByText('Morning Raga Workshop')).not.toBeInTheDocument();
     expect(screen.queryByText('Harbour Jazz Trio')).not.toBeInTheDocument();
 
     // Past
-    await user.click(screen.getByRole('button', { name: /Past/i }));
+    await user.click(screen.getByRole('tab', { name: /Past/i }));
     expect(screen.getByText('Morning Raga Workshop')).toBeInTheDocument();
     expect(screen.queryByText('Midnight Ragas')).not.toBeInTheDocument();
 
     // Cancelled
-    await user.click(screen.getByRole('button', { name: /Cancelled/i }));
+    await user.click(screen.getByRole('tab', { name: /Cancelled/i }));
     expect(screen.getByText('Harbour Jazz Trio')).toBeInTheDocument();
     expect(screen.queryByText('Midnight Ragas')).not.toBeInTheDocument();
   });

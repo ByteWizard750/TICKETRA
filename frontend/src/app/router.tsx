@@ -4,6 +4,7 @@ import { LoginPage } from '../features/auth/LoginPage';
 import { RegisterPage } from '../features/auth/RegisterPage';
 import { RequireAdmin } from '../features/auth/RequireAdmin';
 import { RequireAuth } from '../features/auth/RequireAuth';
+import { MyBookingsPage } from '../features/bookings/MyBookingsPage';
 import { BrowsePage } from '../features/events/BrowsePage';
 import { EventDetailPage } from '../features/events/EventDetailPage';
 import { AuthShell, PlaceholderPage, RouteErrorFallback } from './RouteShells';
@@ -28,12 +29,7 @@ export const router = createBrowserRouter([
           },
           {
             path: '/bookings',
-            element: (
-              <PlaceholderPage
-                title="My Bookings"
-                subtitle="Your reserved tickets and cancellation ledger will appear here."
-              />
-            ),
+            element: <MyBookingsPage />,
           },
           {
             element: <RequireAdmin />,
