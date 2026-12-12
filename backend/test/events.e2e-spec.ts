@@ -377,6 +377,48 @@ describe('Events & Search (M2)', () => {
         .get('/api/events/search?category=INVALID')
         .set('Authorization', `Bearer ${userToken}`)
         .expect(400);
+
+      await request(app.getHttpServer())
+        .get('/api/events?limit=101')
+        .set('Authorization', `Bearer ${userToken}`)
+        .expect(400);
+
+      await request(app.getHttpServer())
+        .get('/api/events/not-a-uuid')
+        .set('Authorization', `Bearer ${userToken}`)
+        .expect(400);
+    });
+
+    it('paginates upcoming events deterministically across pages', async () => {
+      await createTestEvent(prisma, {
+        code: 'P-1',
+        dateTime: new Date(futureIso(1)),
+      });
+      await createTestEvent(prisma, {
+        code: 'P-2',
+        dateTime: new Date(futureIso(2)),
+      });
+      await createTestEvent(prisma, {
+        code: 'P-3',
+        dateTime: new Date(futureIso(3)),
+      });
+
+      const page2 = await request(app.getHttpServer())
+        .get('/api/events?page=2&limit=1')
+        .set('Authorization', `Bearer ${userToken}`)
+        .expect(200);
+
+      const body = page2.body as {
+        items: Array<{ code: string }>;
+        meta: {
+          page: number;
+          limit: number;
+          total: number;
+          totalPages: number;
+        };
+      };
+      expect(body.items.map((i) => i.code)).toEqual(['P-2']);
+      expect(body.meta).toEqual({ page: 2, limit: 1, total: 3, totalPages: 3 });
     });
   });
 });
