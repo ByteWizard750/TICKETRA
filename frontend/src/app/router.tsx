@@ -4,6 +4,7 @@ import { LoginPage } from '../features/auth/LoginPage';
 import { RegisterPage } from '../features/auth/RegisterPage';
 import { RequireAdmin } from '../features/auth/RequireAdmin';
 import { RequireAuth } from '../features/auth/RequireAuth';
+import { BrowsePage } from '../features/events/BrowsePage';
 import { AuthShell, PlaceholderPage, RouteErrorFallback } from './RouteShells';
 
 export const router = createBrowserRouter([
@@ -18,12 +19,7 @@ export const router = createBrowserRouter([
         children: [
           {
             path: '/',
-            element: (
-              <PlaceholderPage
-                title="Upcoming Programme"
-                subtitle="Event listings and discovery will appear here."
-              />
-            ),
+            element: <BrowsePage />,
           },
           {
             path: '/events/:id',

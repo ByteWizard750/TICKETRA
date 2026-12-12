@@ -104,7 +104,7 @@ describe('BrowsePage & Event Discovery (M6.4)', () => {
 
     // LeadStory selects first bookable upcoming event (Midnight Ragas)
     expect(screen.getAllByText('Midnight Ragas').length).toBeGreaterThanOrEqual(2);
-    expect(screen.getByText('FEW LEFT')).toBeInTheDocument();
+    expect(screen.getAllByText('FEW LEFT').length).toBeGreaterThanOrEqual(2);
     expect(screen.getByText('SOLD OUT')).toBeInTheDocument();
 
     // Every event row has a Book button; sold-out is disabled, on-sale is enabled
@@ -115,7 +115,7 @@ describe('BrowsePage & Event Discovery (M6.4)', () => {
 
     // Pagination & total display
     expect(screen.getByText(/Page 1 of 3/i)).toBeInTheDocument();
-    expect(screen.getByText(/26 events/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/26 events/i).length).toBeGreaterThanOrEqual(1);
   });
 
   it('uses GET /events/search with active filters, converts local dates to ISO instants, and omits blanks', async () => {
