@@ -15,6 +15,16 @@ enum Role {
   @@map("role")
 }
 
+enum EventCategory {
+  CONCERT
+  CONFERENCE
+  SPORTS
+  THEATRE
+  OTHER
+
+  @@map("event_category")
+}
+
 model User {
   id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   email        String   @unique(map: "users_email_uq")
@@ -25,4 +35,24 @@ model User {
   updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   @@map("users")
+}
+
+model Event {
+  id             String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code           String        @unique(map: "events_code_uq")
+  name           String
+  venue          String
+  category       EventCategory
+  dateTime       DateTime      @map("date_time") @db.Timestamptz(3)
+  ticketPrice    Decimal       @map("ticket_price") @db.Decimal(10, 2)
+  totalSeats     Int           @map("total_seats")
+  seatsAvailable Int           @map("seats_available")
+  deletedAt      DateTime?     @map("deleted_at") @db.Timestamptz(3)
+  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([dateTime])
+  @@index([deletedAt])
+  @@index([category])
+  @@map("events")
 }
