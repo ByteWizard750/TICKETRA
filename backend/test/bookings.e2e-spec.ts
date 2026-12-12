@@ -321,6 +321,21 @@ describe('Bookings, Cancellation & Add Seats (M3)', () => {
       const body = res.body as { totalSeats: number; seatsAvailable: number };
       expect(body.totalSeats).toBe(75);
       expect(body.seatsAvailable).toBe(35);
+
+      // Add-seats is also allowed on a started/past event
+      const past = await createTestEvent(prisma, {
+        totalSeats: 10,
+        seatsAvailable: 0,
+        dateTime: new Date(Date.now() - 60 * 60 * 1000),
+      });
+      const pastAdd = await request(app.getHttpServer())
+        .post(`/api/events/${past.id}/add-seats`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ seats: 5 })
+        .expect(200);
+      expect((pastAdd.body as { seatsAvailable: number }).seatsAvailable).toBe(
+        5,
+      );
     });
 
     it('blocks DELETE /api/events/:id with 409 when future confirmed bookings exist, succeeds after cancel', async () => {

@@ -5,12 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { ClockService } from '../common/clock/clock.module';
-import {
-  BookingStatus,
-  Event,
-  EventCategory,
-  Prisma,
-} from '../generated/prisma/client';
+import { BookingStatus, Event, EventCategory, Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateEventDto } from './dto/create-event.dto';
 import { SearchEventsDto } from './dto/search-events.dto';
@@ -168,8 +163,7 @@ export class EventsService {
         if (activeBookings > 0) {
           throw new ConflictException({
             code: 'EVENT_HAS_ACTIVE_BOOKINGS',
-            message:
-              'Cannot delete an upcoming event that has confirmed bookings',
+            message: 'Cannot delete an upcoming event that has confirmed bookings',
           });
         }
 

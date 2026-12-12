@@ -156,4 +156,31 @@ describe('Bookings Concurrency (M3)', () => {
       expect(bookingsCount).toBe(0);
     }
   });
+
+  it('snapshots exact locked price when booking races with admin price update', async () => {
+    const ev = await createTestEvent(prisma, {
+      ticketPrice: 50,
+      totalSeats: 10,
+      seatsAvailable: 10,
+    });
+    const { token } = await createTestUser(prisma, jwtService, {
+      email: 'price-racer@example.com',
+    });
+
+    const [bookRes] = await Promise.all([
+      request(app.getHttpServer())
+        .post(`/api/events/${ev.id}/book`)
+        .set('Authorization', `Bearer ${token}`)
+        .send({ tickets: 3 }),
+      request(app.getHttpServer())
+        .put(`/api/events/${ev.id}`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ ticketPrice: 80 }),
+    ]);
+
+    expect(bookRes.status).toBe(201);
+    const body = bookRes.body as { ticketPrice: number; totalPrice: number };
+    expect([50, 80]).toContain(body.ticketPrice);
+    expect(body.totalPrice).toBe(body.ticketPrice * 3);
+  });
 });
