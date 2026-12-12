@@ -118,3 +118,31 @@ export function toUrlSearchParams(filters: FilterValues, page: number): URLSearc
   if (page > 1) next.set('page', String(page));
   return next;
 }
+
+export function formatFilterSummary(filters: FilterValues): string {
+  const parts: string[] = [];
+  if (filters.category) {
+    parts.push(CATEGORY_LABELS[filters.category]);
+  }
+  if (filters.name.trim()) {
+    parts.push(`matching "${filters.name.trim()}"`);
+  }
+  if (filters.venue.trim()) {
+    parts.push(`at ${filters.venue.trim()}`);
+  }
+  if (filters.dateFrom && filters.dateTo) {
+    parts.push(`${filters.dateFrom} to ${filters.dateTo}`);
+  } else if (filters.dateFrom) {
+    parts.push(`from ${filters.dateFrom}`);
+  } else if (filters.dateTo) {
+    parts.push(`until ${filters.dateTo}`);
+  }
+  if (filters.minPrice.trim() && filters.maxPrice.trim()) {
+    parts.push(`₹${filters.minPrice.trim()}–₹${filters.maxPrice.trim()}`);
+  } else if (filters.minPrice.trim()) {
+    parts.push(`from ₹${filters.minPrice.trim()}`);
+  } else if (filters.maxPrice.trim()) {
+    parts.push(`under ₹${filters.maxPrice.trim()}`);
+  }
+  return parts.length > 0 ? `Showing ${parts.join(', ')}` : '';
+}

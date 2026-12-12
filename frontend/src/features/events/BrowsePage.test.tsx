@@ -210,4 +210,32 @@ describe('BrowsePage & Event Discovery (M6.4)', () => {
 
     expect(await screen.findByRole('button', { name: 'Retry' })).toBeInTheDocument();
   });
+
+  it('preserves existing results while paginating and navigates to event detail on Book', async () => {
+    const user = userEvent.setup();
+    let resolvePage2!: (value: Paginated<EventResponse>) => void;
+    const page2Promise = new Promise<Paginated<EventResponse>>((resolve) => {
+      resolvePage2 = resolve;
+    });
+
+    mockListEvents.mockResolvedValueOnce(multiPageResponse).mockReturnValueOnce(page2Promise);
+
+    renderBrowse('/');
+    await screen.findByText('City Derby');
+
+    await user.click(screen.getByRole('button', { name: /Next/i }));
+
+    // Existing results stay visible while page 2 is in flight
+    expect(screen.getByText('City Derby')).toBeInTheDocument();
+    expect(mockListEvents).toHaveBeenLastCalledWith({ page: 2, limit: 12 }, expect.anything());
+
+    resolvePage2({
+      items: [futureSaleEvent],
+      meta: { page: 2, limit: 12, total: 26, totalPages: 3 },
+    });
+
+    expect(await screen.findByText(/Page 2 of 3/i)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Book' }));
+    expect(await screen.findByRole('heading', { name: 'Event Detail Route' })).toBeInTheDocument();
+  });
 });

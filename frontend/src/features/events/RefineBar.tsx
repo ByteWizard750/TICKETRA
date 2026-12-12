@@ -6,6 +6,7 @@ import { validateFilterRanges } from '../../lib/validation';
 import {
   CATEGORY_OPTIONS,
   EMPTY_FILTERS,
+  formatFilterSummary,
   hasActiveFilters,
   type FilterValues,
 } from './eventFilters';
@@ -53,6 +54,7 @@ export function RefineBar({ filters, onApply, onClear }: RefineBarProps) {
   }
 
   const active = hasActiveFilters(filters);
+  const summary = active ? formatFilterSummary(filters) : '';
 
   return (
     <section aria-label="Search and refine events" className="border-b border-ink/25 py-6">
@@ -147,6 +149,10 @@ export function RefineBar({ filters, onApply, onClear }: RefineBarProps) {
             </Button>
           </div>
         </div>
+
+        {summary ? (
+          <p className="font-sans text-xs text-ink-soft">{summary}</p>
+        ) : null}
       </form>
     </section>
   );
