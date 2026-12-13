@@ -183,4 +183,107 @@ describe('Bookings Concurrency (M3)', () => {
     expect([50, 80]).toContain(body.ticketPrice);
     expect(body.totalPrice).toBe(body.ticketPrice * 3);
   });
+
+  it('allows exactly one winner when two simultaneous requests compete for the last seat and records one audit log', async () => {
+    const ev = await createTestEvent(prisma, {
+      totalSeats: 1,
+      seatsAvailable: 1,
+    });
+    const [u1, u2] = await Promise.all([
+      createTestUser(prisma, jwtService, { email: 'last-1@example.com' }),
+      createTestUser(prisma, jwtService, { email: 'last-2@example.com' }),
+    ]);
+
+    const [r1, r2] = await Promise.all([
+      request(app.getHttpServer())
+        .post(`/api/events/${ev.id}/book`)
+        .set('Authorization', `Bearer ${u1.token}`)
+        .send({ tickets: 1 }),
+      request(app.getHttpServer())
+        .post(`/api/events/${ev.id}/book`)
+        .set('Authorization', `Bearer ${u2.token}`)
+        .send({ tickets: 1 }),
+    ]);
+
+    const sorted = [r1, r2].sort((a, b) => a.status - b.status);
+    expect(sorted[0].status).toBe(201);
+    expect(sorted[1].status).toBe(409);
+    expect((sorted[1].body as { code: string; details?: { available: number } }).code).toBe(
+      'SEATS_UNAVAILABLE',
+    );
+    expect((sorted[1].body as { details?: { available: number } }).details?.available).toBe(0);
+
+    const refreshed = await prisma.event.findUniqueOrThrow({ where: { id: ev.id } });
+    expect(refreshed.seatsAvailable).toBe(0);
+    expect(await prisma.booking.count({ where: { eventId: ev.id, status: 'CONFIRMED' } })).toBe(1);
+    expect(await prisma.auditLog.count({ where: { action: 'BOOKING_CREATED' } })).toBe(1);
+  });
+
+  it('keeps seat inventory and audit logs consistent when booking and cancellation run concurrently', async () => {
+    const ev = await createTestEvent(prisma, {
+      totalSeats: 5,
+      seatsAvailable: 5,
+    });
+    const [u1, u2] = await Promise.all([
+      createTestUser(prisma, jwtService, { email: 'conc-cancel-1@example.com' }),
+      createTestUser(prisma, jwtService, { email: 'conc-book-2@example.com' }),
+    ]);
+
+    const initial = await request(app.getHttpServer())
+      .post(`/api/events/${ev.id}/book`)
+      .set('Authorization', `Bearer ${u1.token}`)
+      .send({ tickets: 3 })
+      .expect(201);
+    const initialBookingId = (initial.body as { id: string }).id;
+
+    const [cancelRes, bookRes] = await Promise.all([
+      request(app.getHttpServer())
+        .post(`/api/bookings/${initialBookingId}/cancel`)
+        .set('Authorization', `Bearer ${u1.token}`),
+      request(app.getHttpServer())
+        .post(`/api/events/${ev.id}/book`)
+        .set('Authorization', `Bearer ${u2.token}`)
+        .send({ tickets: 2 }),
+    ]);
+
+    expect(cancelRes.status).toBe(200);
+    expect(bookRes.status).toBe(201);
+
+    const refreshed = await prisma.event.findUniqueOrThrow({ where: { id: ev.id } });
+    expect(refreshed.seatsAvailable).toBe(3);
+    expect(refreshed.seatsAvailable).toBeGreaterThanOrEqual(0);
+    expect(refreshed.seatsAvailable).toBeLessThanOrEqual(refreshed.totalSeats);
+    expect(await prisma.auditLog.count({ where: { action: 'BOOKING_CANCELLED' } })).toBe(1);
+    expect(await prisma.auditLog.count({ where: { action: 'BOOKING_CREATED' } })).toBe(2);
+  });
+
+  it('preserves both increments and decrements when booking races with admin add-seats', async () => {
+    const ev = await createTestEvent(prisma, {
+      totalSeats: 5,
+      seatsAvailable: 5,
+    });
+    const { token } = await createTestUser(prisma, jwtService, {
+      email: 'add-seats-racer@example.com',
+    });
+
+    const [bookRes, addRes] = await Promise.all([
+      request(app.getHttpServer())
+        .post(`/api/events/${ev.id}/book`)
+        .set('Authorization', `Bearer ${token}`)
+        .send({ tickets: 3 }),
+      request(app.getHttpServer())
+        .post(`/api/events/${ev.id}/add-seats`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ seats: 10 }),
+    ]);
+
+    expect(bookRes.status).toBe(201);
+    expect(addRes.status).toBe(200);
+
+    const refreshed = await prisma.event.findUniqueOrThrow({ where: { id: ev.id } });
+    expect(refreshed.totalSeats).toBe(15);
+    expect(refreshed.seatsAvailable).toBe(12);
+    expect(await prisma.auditLog.count({ where: { action: 'BOOKING_CREATED' } })).toBe(1);
+    expect(await prisma.auditLog.count({ where: { action: 'EVENT_SEATS_ADDED' } })).toBe(1);
+  });
 });

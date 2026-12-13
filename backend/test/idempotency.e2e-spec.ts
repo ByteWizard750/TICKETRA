@@ -214,12 +214,21 @@ describe('Idempotency (M4)', () => {
     expect(responses.every((r) => r.status === 201)).toBe(true);
     const ids = new Set(responses.map((r) => (r.body as { id: string }).id));
     expect(ids.size).toBe(1);
+    const freshResponses = responses.filter(
+      (r) => r.headers['idempotency-replayed'] === undefined,
+    );
+    const replayedResponses = responses.filter(
+      (r) => r.headers['idempotency-replayed'] === 'true',
+    );
+    expect(freshResponses).toHaveLength(1);
+    expect(replayedResponses).toHaveLength(9);
 
     const refreshed = await prisma.event.findUniqueOrThrow({
       where: { id: ev.id },
     });
     expect(refreshed.seatsAvailable).toBe(0);
     expect(await prisma.booking.count({ where: { eventId: ev.id } })).toBe(1);
+    expect(await prisma.auditLog.count({ where: { action: 'BOOKING_CREATED' } })).toBe(1);
   });
 
   it('handles simultaneous conflicting payloads with the same key safely', async () => {
@@ -242,9 +251,11 @@ describe('Idempotency (M4)', () => {
         .send({ tickets: 5 }),
     ]);
 
-    const statuses = [r1.status, r2.status].sort();
-    expect(statuses).toEqual([201, 422]);
+    const sorted = [r1, r2].sort((a, b) => a.status - b.status);
+    expect(sorted.map((r) => r.status)).toEqual([201, 422]);
+    expect((sorted[1].body as { code: string }).code).toBe('IDEMPOTENCY_KEY_REUSED');
     expect(await prisma.booking.count({ where: { eventId: ev.id } })).toBe(1);
+    expect(await prisma.auditLog.count({ where: { action: 'BOOKING_CREATED' } })).toBe(1);
   });
 
   it('scopes idempotency keys per user', async () => {
