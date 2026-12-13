@@ -13,7 +13,7 @@ Event ticketing platforms fail under real load when seat availability is checked
 **TICKETRA** solves these invariants end to end:
 
 - **Concurrency-Safe Ticket Booking**: Atomic conditional SQL updates and strict PostgreSQL transaction lock ordering prevent overselling under simultaneous booking attempts.
-- **Idempotent Reservations**: Client-generated `Idempotency-Key` headers backed by a composite PostgreSQL unique constraint `(user_id, idempotency_key)` and SHA-256 request fingerprinting make retries safe while rejecting conflicting payloads (`409`).
+- **Idempotent Reservations**: Client-generated `Idempotency-Key` headers backed by a composite PostgreSQL unique constraint `(user_id, idempotency_key)` and SHA-256 request fingerprinting make retries safe while rejecting conflicting payloads (`422`).
 - **Historical Price Snapshots**: Each booking persists unit `ticketPrice` and `totalPrice` at reservation time so receipts stay immutable even if event pricing changes later.
 - **Atomic Cancellation & Seat Restoration**: Owner-only pre-event cancellation atomically marks the booking `CANCELLED`, blocks double-cancellation, and restores seats to `events.seats_available`.
 - **Immutable Audit Trail**: Every event and booking mutation is recorded inside the same database transaction with before/after JSON snapshots and actor attribution.
@@ -203,6 +203,7 @@ npm run build         # TypeScript (tsc -b) + Vite 8 production build
 
 - **Backend (`cd backend && npm test`)**: **10 test suites / 72 tests passed** (`foundation`, `auth`, `auth-rbac`, `events`, `bookings`, `bookings-concurrency`, `idempotency`, `audit`, `roles.guard`, `env.validation`).
 - **Frontend (`cd frontend && npm run lint && npm test -- --run && npm run build`)**: ESLint clean, **28 test files / 78 tests passed**, `tsc -b && vite build` passed.
+- **Fresh-Clone Reproducibility (M8.2)**: Verified from a clean `git clone` against an isolated PostgreSQL 16 scratch database (`npm ci`, 5 Prisma migrations, `seed:admin`, `seed-demo.mjs`, full backend & frontend test/build gates, and live API + Playwright E2E flows with **0 errors**).
 - **Playwright QA (`1280px` desktop & `390px` mobile)**: Verified login, registration, event browsing/filtering, detail reservation, perforated admission stub, My Bookings cancellation, Admin event management, URL Back/Forward search sync, and Audit Log pagination with **0 console errors**, **0 page errors**, and **0 horizontal overflow**.
 
 ---
