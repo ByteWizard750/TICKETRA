@@ -254,15 +254,24 @@ Role-gated (`ADMIN` only) event ledger with `Create`, `Edit`, `Add Seats`, `Hist
 
 ## 9. My AI Usage
 
-I owned the architecture, milestone sequencing, engineering standards, visual direction, and final verification of **TICKETRA**, using AI assistants as pair-programming and specification tools under my direct review:
+I owned the system architecture, milestone sequencing, engineering standards, visual direction, and final verification of **TICKETRA**, using AI assistants deliberately as pair-programming and specification tools under strict human oversight:
 
-- **Engineering Leadership & Architectural Ownership (My Role)**:
-  - Defined and froze the modular monolith architecture (`NestJS 11`, `Prisma 7 + @prisma/adapter-pg`, `PostgreSQL 16`, `React 19`, `Vite 8`, `Tailwind CSS 4`) and enforced strict `RED → GREEN → REFACTOR` TDD progression across every milestone (`M0`–`M8.0`).
-  - Directed critical correctness requirements: atomic SQL conditional updates and deadlock-free transaction lock ordering for concurrent bookings, `Idempotency-Key` SHA-256 fingerprinting, historical price snapshots, and transactional `AuditLog` persistence verified against real PostgreSQL rather than mocks.
-  - Shaped the visual identity (*The Illustrated Programme*) by rejecting generic UI drafts, insisting on authentic `TICKETRA` branding, directing the architectural box-office engraving and category-specific playbill direction, and requesting the ticket-stub experience on booking views.
-  - Audited milestone outputs, caught attribution and UI/UX polish issues (such as GitHub contributor trailer formatting, search/URL synchronization, and mobile responsiveness), and verified every build, test suite, and live browser flow before approving commits.
-- **AI Tools Used & How They Assisted**:
-  - **Antigravity**: Used as an implementation and TDD pair-programming assistant across `M0`–`M8.0` to scaffold modules, write failing tests first (`RED`), implement services/components (`GREEN`), refactor cleanly, run Jest/Vitest/Playwright checks, and draft structured documentation — with every change reviewed and verified against actual codebase contracts.
-  - **Claude**: Used during pre-frontend planning to explore editorial typography/layout specifications for *The Programme* design direction before translating them into Tailwind CSS 4 tokens and React components.
-- **Reflection**:
-  - Treating AI as a disciplined implementer inside strict milestone boundaries, real PostgreSQL integration tests, and explicit visual/QA reviews accelerated boilerplate and test authoring significantly while keeping architectural integrity, domain correctness, and final product quality firmly under my control.
+### Why & Where AI Assistance Was Used
+- **Architecture Discussions & Planning (`M0`–`M8`)**: I enforced the frozen modular monolith stack (`NestJS 11`, `Prisma 7 + @prisma/adapter-pg`, `PostgreSQL 16`, `React 19`, `Vite 8`, `Tailwind CSS 4`) and sequential milestone gates (`M0`–`M8.1`). AI assisted with inspecting codebase boundaries, structuring implementation plans, and cross-checking API contracts.
+- **Code Generation & Implementation (`M0`–`M7.5`)**: Antigravity generated boilerplate and feature implementations under explicit requirements I set — including atomic conditional SQL updates for concurrency-safe bookings, deadlock-free lock ordering, SHA-256 `Idempotency-Key` fingerprinting, historical price snapshots, transactional `AuditLog` persistence, and React 19 UI modules.
+- **Debugging & Testing Assistance (`M0`–`M7.5`)**: Every milestone followed `RED → GREEN → REFACTOR` TDD. AI wrote failing Jest/Supertest and Vitest/RTL tests first, then implemented code to pass them, and assisted in diagnosing real issues (such as PostgreSQL concurrency race behavior, `AdminEventsPage` Back/Forward URL desync, and `jest-e2e.json` `ERR_VM_MODULES` root cause).
+- **UI/UX Exploration (`M6`–`M7.5`)**: Claude was used externally to explore editorial typography/layout specifications (*The Programme*). When initial generated plates and branding felt generic (`[The Programme]` instead of `TICKETRA`, repetitive dot matrices), I rejected them and directed the **Illustrated Programme** upgrade (custom architectural box-office engraving, category-specific playbills, mobile crest, and admission stubs).
+- **Documentation Assistance (`M8.0`–`M8.1`)**: Antigravity assisted in drafting `README.md`, `docs/*.md`, and exporting the verbatim session transcript into `prompts/`, with every command, path, and claim verified against the repository.
+
+### Human Ownership vs. AI Contributions
+
+| Area | Human Decisions & Oversight | AI Contributions | Human Review & Verification |
+| --- | --- | --- | --- |
+| **Architecture & Invariants** | Froze stack, modular monolith boundaries, RBAC rules, real-PostgreSQL concurrency & idempotency requirements. | Proposed module/service structure and SQL/Prisma transaction patterns. | Reviewed schemas, migrations, lock-order invariants, and API contracts before each milestone commit. |
+| **Implementation & TDD** | Enforced strict `RED → GREEN → REFACTOR` commits, prevented backend edits during M6/M7, preserved repo state. | Authored modules, DTOs, React components, and unit/integration tests. | Verified all test runs (`npm test`, `vitest`, `eslint`, `tsc -b`, `vite build`) and inspected diffs. |
+| **Visual Design & UX** | Rejected weak drafts, enforced `TICKETRA` branding, directed illustrated playbills & ticket stubs. | Produced design briefs (Claude) and CSS/SVG/React implementations (Antigravity). | Inspected live desktop (`1280px`) and mobile (`390px`) renders via Playwright & screenshots. |
+| **Attribution & Transparency** | Caught AI contributor attribution issue early and required honest disclosure + verbatim prompt preservation. | Applied verified `Co-authored-by` trailers and exported unedited session logs. | Audited `prompts/` against actual logs and flagged missing external Claude transcripts. |
+
+### Traceability & Conversation Histories
+- Complete, unedited **Antigravity** session transcript (`M0`–`M8.1`): [prompts/antigravity/01-complete-session.md](prompts/antigravity/01-complete-session.md) (raw JSONL: [01-complete-session.jsonl](prompts/antigravity/01-complete-session.jsonl)).
+- Index, milestone traceability, and inventory of missing external **Claude** conversation exports: [prompts/README.md](prompts/README.md).
