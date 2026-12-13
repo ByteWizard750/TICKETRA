@@ -190,6 +190,7 @@ Copy `.env.example` to `.env` at the repository root before starting the stack:
 ```bash
 # Backend (from backend/ with PostgreSQL running)
 npm test              # Jest unit + PostgreSQL integration/concurrency/idempotency suites
+npm run test:e2e      # Jest PostgreSQL E2E suites (8 suites / 67 tests)
 npm run build         # NestJS TypeScript build
 
 # Frontend (from frontend/)
@@ -201,7 +202,7 @@ npm run build         # TypeScript (tsc -b) + Vite 8 production build
 
 ### Verified Results
 
-- **Backend (`cd backend && npm test`)**: **10 test suites / 72 tests passed** (`foundation`, `auth`, `auth-rbac`, `events`, `bookings`, `bookings-concurrency`, `idempotency`, `audit`, `roles.guard`, `env.validation`).
+- **Backend (`cd backend && npm test` / `npm run test:e2e`)**: `npm test` **10 test suites / 72 tests passed**; `npm run test:e2e` **8 test suites / 67 tests passed** (`foundation`, `auth`, `auth-rbac`, `events`, `bookings`, `bookings-concurrency`, `idempotency`, `audit`, `roles.guard`, `env.validation`).
 - **Frontend (`cd frontend && npm run lint && npm test -- --run && npm run build`)**: ESLint clean, **28 test files / 78 tests passed**, `tsc -b && vite build` passed.
 - **Fresh-Clone Reproducibility (M8.2)**: Verified from a clean `git clone` against an isolated PostgreSQL 16 scratch database (`npm ci`, 5 Prisma migrations, `seed:admin`, `seed-demo.mjs`, full backend & frontend test/build gates, and live API + Playwright E2E flows with **0 errors**).
 - **Playwright QA (`1280px` desktop & `390px` mobile)**: Verified login, registration, event browsing/filtering, detail reservation, perforated admission stub, My Bookings cancellation, Admin event management, URL Back/Forward search sync, and Audit Log pagination with **0 console errors**, **0 page errors**, and **0 horizontal overflow**.
@@ -248,7 +249,6 @@ Role-gated (`ADMIN` only) event ledger with `Create`, `Edit`, `Add Seats`, `Hist
 ## 8. Known Limitations & Future Improvements
 
 - **Upcoming-Only Event Listing API**: `GET /api/events` and `GET /api/events/search` return upcoming non-deleted events; past or deleted events remain traceable in `GET /api/bookings/me` and `GET /api/audit-logs`.
-- **`backend/ npm run test:e2e` script**: `test/jest-e2e.json` omits the CommonJS `ts-jest` override and `globalSetup` present in `backend/package.json`; use `npm test`, which already executes all `*.spec.ts` and `*.e2e-spec.ts` suites against PostgreSQL.
 - **Future Improvements**: Admin view toggle for past/archived events, downloadable PDF/wallet tickets alongside the printable admission stub, and rate limiting on authentication endpoints.
 
 ---

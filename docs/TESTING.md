@@ -10,7 +10,8 @@ Run from `backend/` (requires PostgreSQL 16 running, e.g. `docker compose up -d`
 
 ```bash
 cd backend
-npm test          # Runs all unit + PostgreSQL integration/e2e suites
+npm test          # Runs all unit + PostgreSQL integration/e2e suites (10 suites / 72 tests)
+npm run test:e2e  # Runs the PostgreSQL e2e suites via test/jest-e2e.json (8 suites / 67 tests)
 npm run test:cov  # Same suites with coverage report
 npm run build     # NestJS TypeScript build verification
 ```
@@ -25,8 +26,6 @@ npm run build     # NestJS TypeScript build verification
 - `test/bookings-concurrency.e2e-spec.ts` — Simultaneous booking race tests and concurrent cancellation checks against real PostgreSQL.
 - `test/idempotency.e2e-spec.ts` — First-time booking, same-key replay, payload-mismatch rejection (`422 IDEMPOTENCY_KEY_REUSED`), simultaneous identical/conflicting requests, retry safety.
 - `test/audit.e2e-spec.ts` — Audit record creation, transactional rollback integrity, append-only trigger enforcement, actor attribution, `ADMIN`-only access control.
-
-> **Verified `npm run test:e2e` Behavior (`ERR_VM_MODULES`):** Re-verified in M8.2 that `cd backend && npm run test:e2e` fails with `TypeError: A dynamic import callback was invoked without --experimental-vm-modules` at `src/generated/prisma/internal/class.ts:48` because `backend/test/jest-e2e.json` configures `"transform": { "^.+\\.(t|j)s$": "ts-jest" }` without the CommonJS `tsconfig` override (`module: "commonjs"`, `moduleResolution: "node"`, `resolvePackageJsonExports: false`) or `globalSetup` present in `backend/package.json`. Rather than modifying backend test config unnecessarily, `npm test` remains the primary supported Jest command and already executes all `*.spec.ts` and `*.e2e-spec.ts` suites against PostgreSQL.
 
 ---
 
