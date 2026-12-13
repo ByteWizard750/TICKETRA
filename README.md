@@ -255,25 +255,29 @@ Role-gated (`ADMIN` only) event ledger with `Create`, `Edit`, `Add Seats`, `Hist
 
 ## 9. My AI Usage
 
-I directed the project scope, milestone sequence, technical constraints, visual direction, and acceptance reviews for **TICKETRA**, while working heavily with AI assistants for architecture proposals, implementation, test authoring, debugging, and documentation:
+This project was built through human-directed AI-assisted engineering using **Claude** (planning/design specifications) and **Antigravity** (running model `gemini-4-hydrogen-medium` for implementation, testing, and documentation). Below is a transparent breakdown of responsibilities, workflow mechanics, and export limitations.
 
-### How AI Assistance Was Used
-- **Architecture & Planning (`M0`–`M8`)**: I enforced the frozen modular monolith stack (`NestJS 11`, `Prisma 7 + @prisma/adapter-pg`, `PostgreSQL 16`, `React 19`, `Vite 8`, `Tailwind CSS 4`) and sequential milestone gates. Antigravity proposed module boundaries, database constraints, locking patterns, and implementation plans for my approval.
-- **Code & Test Generation (`M0`–`M7.5`, `test:e2e`, Concurrency Tests)**: Antigravity generated the majority of the backend modules, Prisma migrations, frontend components, and Jest/Vitest test suites under my milestone prompts, including atomic conditional SQL updates, CTE cancellation, SHA-256 `Idempotency-Key` fingerprinting, and transactional `AuditLog` persistence.
-- **Debugging & QA (`M3`–`M8.3`)**: Antigravity diagnosed and fixed issues under my review (including PostgreSQL concurrency edge cases, `AdminEventsPage` Back/Forward URL desync, `jest-e2e.json` `ERR_VM_MODULES`, and documentation discrepancies).
-- **UI/UX Exploration (`M6`–`M7.5`)**: Claude was used externally to produce design specifications and execution briefs for *The Programme*. When initial UI renders felt generic or misbranded (`[The Programme]` instead of `TICKETRA`), I rejected them and directed the **Illustrated Programme** refinement (architectural box-office engraving, category-specific playbills, mobile crest, and admission stubs).
-- **Documentation (`M8.0`–`M8.3`)**: Antigravity drafted `README.md`, `docs/*.md`, and exported the available session snapshot into `prompts/`, followed by factual audits against the source code.
+### A. Human-Directed Decisions
+- **Requirements & Project Scope:** Set the Incubyte Event Ticket Booking System assessment requirements and sequential milestone structure (`M0`–`M8`).
+- **Technology & Implementation Constraints:** Enforced the frozen stack (`NestJS 11`, `Prisma 7 + @prisma/adapter-pg`, `PostgreSQL 16`, `React 19`, `Vite 8`, `React Router 7`, `TanStack Query 5`, `Tailwind CSS 4`), modular monolith boundaries, and TDD checkpoints.
+- **Booking & Cancellation Invariants:** Required concurrency-safe reservations, no in-memory seat checks, real-PostgreSQL concurrency verification, DB-backed idempotency, historical price snapshots, pre-event cancellation restoration, and immutable audit logs.
+- **Architecture Challenges & Corrections:** Requested focused read-only backend audits (before M6 and post-M8) and documentation discrepancy corrections against the actual source code.
+- **Product Direction & Design Selection:** Selected *The Programme* / *The Illustrated Programme* editorial direction, INR (`₹`) currency formatting, `TICKETRA` branding, and ticket-stub confirmation UX.
+- **Live Review & Attribution Oversight:** Tested/reviewed the running application and caught GitHub repository attribution issues.
 
-### Division of Responsibility
+### B. AI-Proposed and AI-Implemented Work
+- **Claude (External Design & Planning):** Produced the technical blueprint (`Event_Ticket_Booking_Blueprint_v2.pdf`), backend M0–M5 audit refinement plan, and M6/M7 frontend execution briefs and reference HTML/PNG templates.
+- **Antigravity (`gemini-4-hydrogen-medium`):** Proposed concrete implementation mechanisms (atomic `UPDATE ... RETURNING`, `ReadCommitted` row-locking order, SHA-256 `requestFingerprint` idempotency recovery, PL/pgSQL `audit_logs_immutable()` trigger) and generated the backend NestJS modules, Prisma migrations, React/Tailwind/SVG frontend components, Jest/Vitest test suites, Playwright verification scripts, and technical documentation (`README.md`, `docs/*.md`, `docs/ENGINEERING_DECISIONS.md`).
 
-| Area | Human Role (My Involvement) | AI Role (Antigravity & Claude) |
-| --- | --- | --- |
-| **Scope & Constraints** | Defined assessment milestones, frozen stack, security/RBAC rules, and real-PostgreSQL concurrency requirements. | Proposed concrete schemas, SQL queries, and module designs to satisfy those constraints. |
-| **Implementation & Tests** | Approved plans, enforced TDD checkpoints, and reviewed diff/test results. | Authored application code, migrations, and Jest/Vitest/Playwright verification scripts. |
-| **Visual Direction** | Rejected weak drafts, enforced `TICKETRA` branding, and steered illustration/ticket-stub UX. | Produced design briefs (Claude) and CSS/SVG/React implementations (Antigravity). |
-| **Transparency & QA** | Caught AI attribution/branding issues and required honest preservation of conversation exports. | Exported raw Antigravity JSONL snapshot (`M0`–mid-`M8.1`) and documented missing coverage. |
+### C. Human Verification and Feedback
+- **Reviewing the Running Application:** Inspected the live app and screenshots after M7 and M7.5.
+- **Rejecting Unsatisfactory Design Iterations:** Rejected generic/repetitive plate visuals, weak login artwork, and `[The Programme]` placeholder branding, steering the upgrade to custom architectural box-office engraving and category-specific playbills.
+- **Correcting Attribution & Checking GitHub State:** Inspected the live GitHub repository, flagged that `<AI@users.noreply.github.com>` attributed commits to an unintended GitHub account (`ai` / Andrey Sitnik), and verified unpushed local commits vs. `origin/main`.
+- **Providing Implementation Feedback:** Directed fixes for M7.5 QA gaps, `npm run test:e2e`, concurrency test coverage, and documentation accuracy. *(Automated test suites and Playwright scripts were executed by Antigravity and reviewed via its reported outputs rather than independently authored or line-by-line audited by the human developer.)*
 
-### Traceability & Conversation Histories
-- **Authoritative raw Antigravity snapshot (`M0`–mid-`M8.1`, `1,877` records, ends at Step `1869`):** [prompts/antigravity/01-complete-session.jsonl](prompts/antigravity/01-complete-session.jsonl)
-- **Non-authoritative Markdown reading aid:** [prompts/antigravity/01-complete-session.md](prompts/antigravity/01-complete-session.md)
-- **Coverage gaps & missing external Claude exports:** [prompts/README.md](prompts/README.md)
+### Process & Export Transparency Disclosures
+1. **Commit-History Rewrite Scope:** During M3 (`Steps 552–565`), early M0–M3 commits were rewritten once (preserving original code and commit sequence without squashing) to replace `<AI@users.noreply.github.com>` with `<antigravity-ai@users.noreply.github.com>` so GitHub Contributors would not attribute work to an unrelated user. All `71`+ commits on `main` carry `Co-authored-by: Antigravity <antigravity-ai@users.noreply.github.com>`.
+2. **Queued Milestone Prompts:** Several milestone approval prompts (including M6.4–M6.7, M7.0–M7.4, and M8.0–M8.2 batches) were queued in advance in rapid succession based on milestone outputs, rather than written after full manual code inspection between every sub-step.
+3. **Conversation Export Limitations:** [prompts/antigravity/01-complete-session.jsonl](prompts/antigravity/01-complete-session.jsonl) (`1,877` records, `45` unique `USER_INPUT` steps) ends at Step `1869` (`2026-12-13T06:05:55Z`, during M8.1) and omits subsequent work; [prompts/antigravity/01-complete-session.md](prompts/antigravity/01-complete-session.md) is a non-authoritative reading aid omitting tool outputs and system messages; original external Claude chat transcripts are not present on disk ([prompts/README.md](prompts/README.md)).
+
+For full engineering decision attribution, see [docs/ENGINEERING_DECISIONS.md](docs/ENGINEERING_DECISIONS.md).
