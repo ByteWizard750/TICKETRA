@@ -26,6 +26,11 @@ export function AdminEventsPage() {
   const categoryFilter = VALID_CATEGORIES.has(rawCat) ? (rawCat as EventCategory) : '';
 
   const [draftName, setDraftName] = useState(nameFilter);
+  const [syncedNameFilter, setSyncedNameFilter] = useState(nameFilter);
+  if (syncedNameFilter !== nameFilter) {
+    setSyncedNameFilter(nameFilter);
+    setDraftName(nameFilter);
+  }
   const [addSeatsTarget, setAddSeatsTarget] = useState<EventResponse | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<EventResponse | null>(null);
 

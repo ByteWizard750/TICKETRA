@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter, Route, Routes } from 'react-router';
+import { MemoryRouter, Route, Routes, useNavigate } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '../../lib/api/errors';
 import type { EventResponse, Paginated } from '../../lib/api/types';
@@ -47,6 +47,20 @@ const paginatedResponse: Paginated<EventResponse> = {
   meta: { page: 1, limit: 12, total: 1, totalPages: 1 },
 };
 
+function HistoryControls() {
+  const navigate = useNavigate();
+  return (
+    <div>
+      <button type="button" onClick={() => void navigate(-1)}>
+        History Back
+      </button>
+      <button type="button" onClick={() => void navigate(1)}>
+        History Forward
+      </button>
+    </div>
+  );
+}
+
 function renderAdminApp(initialEntry = '/admin') {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
@@ -55,6 +69,7 @@ function renderAdminApp(initialEntry = '/admin') {
   return render(
     <QueryClientProvider client={client}>
       <MemoryRouter initialEntries={[initialEntry]}>
+        <HistoryControls />
         <AuthProvider>
           <Routes>
             <Route element={<RequireAuth />}>
@@ -158,5 +173,56 @@ describe('Admin Shell & Event Ledger (M7.0)', () => {
 
     await user.click(screen.getByRole('button', { name: 'Retry' }));
     expect((await screen.findAllByText('Midnight Ragas')).length).toBeGreaterThanOrEqual(1);
+  });
+
+  it('synchronizes the search input with URL searchParams on Back, Forward, and Clear', async () => {
+    const user = userEvent.setup();
+    setToken('admin-jwt');
+    mockGetMe.mockResolvedValueOnce(fixtureAdmin);
+    mockListEvents.mockResolvedValue(paginatedResponse);
+    mockSearchEvents.mockResolvedValue(paginatedResponse);
+
+    renderAdminApp('/admin');
+    const searchInput = await screen.findByLabelText('Search events');
+    expect(searchInput).toHaveValue('');
+
+    // Submit first search -> ?name=Jazz
+    await user.type(searchInput, 'Jazz');
+    await user.click(screen.getByRole('button', { name: 'Filter' }));
+    await waitFor(() => {
+      expect(mockSearchEvents).toHaveBeenCalledWith({ name: 'Jazz', page: 1, limit: 12 }, expect.anything());
+    });
+
+    // Submit second search -> ?name=Rock
+    await user.clear(searchInput);
+    await user.type(searchInput, 'Rock');
+    await user.click(screen.getByRole('button', { name: 'Filter' }));
+    await waitFor(() => {
+      expect(mockSearchEvents).toHaveBeenCalledWith({ name: 'Rock', page: 1, limit: 12 }, expect.anything());
+    });
+
+    // Browser Back -> ?name=Jazz
+    await user.click(screen.getByRole('button', { name: 'History Back' }));
+    await waitFor(() => {
+      expect(screen.getByLabelText('Search events')).toHaveValue('Jazz');
+    });
+
+    // Browser Back again -> /admin
+    await user.click(screen.getByRole('button', { name: 'History Back' }));
+    await waitFor(() => {
+      expect(screen.getByLabelText('Search events')).toHaveValue('');
+    });
+
+    // Browser Forward -> ?name=Jazz
+    await user.click(screen.getByRole('button', { name: 'History Forward' }));
+    await waitFor(() => {
+      expect(screen.getByLabelText('Search events')).toHaveValue('Jazz');
+    });
+
+    // Clear resets input and params
+    await user.click(screen.getByRole('button', { name: 'Clear' }));
+    await waitFor(() => {
+      expect(screen.getByLabelText('Search events')).toHaveValue('');
+    });
   });
 });

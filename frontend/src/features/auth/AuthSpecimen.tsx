@@ -1,7 +1,55 @@
 export function AuthSpecimen() {
   return (
-    <aside aria-hidden="true" className="hidden lg:flex lg:h-full lg:flex-col lg:justify-between">
-      <div className="relative flex-1 overflow-hidden border border-ink bg-paper-deep/65 p-3">
+    <aside aria-hidden="true" className="lg:h-full">
+      {/* Mobile & tablet compact architectural engraving crest */}
+      <div className="mt-2 border-t border-ink/25 pt-6 lg:hidden">
+        <div className="border border-ink bg-paper-deep/55 p-2">
+          <svg viewBox="0 0 360 96" className="block h-auto w-full" role="presentation">
+            <defs>
+              <pattern id="crest-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <line x1="0" y1="0" x2="0" y2="6" stroke="var(--color-ink)" strokeWidth="0.6" opacity="0.16" />
+              </pattern>
+            </defs>
+            <rect x="4" y="4" width="352" height="88" fill="var(--color-paper)" stroke="var(--color-ink)" strokeWidth="1" />
+            <rect x="9" y="9" width="342" height="78" fill="none" stroke="var(--color-ink)" strokeWidth="0.5" opacity="0.6" />
+
+            {/* Subtle ochre lantern halo */}
+            <ellipse cx="180" cy="48" rx="64" ry="30" fill="var(--color-ochre)" opacity="0.14" />
+
+            {/* Flanking ornamental rules */}
+            <g stroke="var(--color-ink)" strokeWidth="0.8" opacity="0.7">
+              <line x1="22" y1="48" x2="108" y2="48" />
+              <line x1="34" y1="53" x2="108" y2="53" strokeWidth="0.5" />
+              <line x1="252" y1="48" x2="338" y2="48" />
+              <line x1="252" y1="53" x2="326" y2="53" strokeWidth="0.5" />
+            </g>
+
+            {/* Compact pediment & proscenium arch */}
+            <g stroke="var(--color-ink)" fill="var(--color-paper)">
+              <polygon points="116,32 180,14 244,32" fill="url(#crest-hatch)" strokeWidth="1.1" />
+              <rect x="122" y="32" width="116" height="8" fill="var(--color-paper-deep)" strokeWidth="0.9" />
+              <circle cx="180" cy="36" r="3.5" fill="var(--color-vermilion)" strokeWidth="0.8" />
+              <rect x="126" y="40" width="12" height="38" strokeWidth="0.9" />
+              <rect x="222" y="40" width="12" height="38" strokeWidth="0.9" />
+              <path d="M 142 78 L 142 56 A 38 22 0 0 1 218 56 L 218 78 Z" fill="var(--color-paper-deep)" strokeWidth="1" />
+              <path d="M 148 78 L 148 58 A 32 18 0 0 1 212 58 L 212 78 Z" fill="var(--color-paper)" strokeWidth="0.8" />
+              <line x1="112" y1="78" x2="248" y2="78" strokeWidth="1.2" />
+            </g>
+          </svg>
+        </div>
+        <div className="mt-3 space-y-1">
+          <p className="font-sans text-sm text-ink">
+            Reserve seats. Cancel any time before the event starts.
+          </p>
+          <p className="font-mono text-xs uppercase tracking-[0.1em] text-ink-soft">
+            Concerts &middot; Theatre &middot; Conferences &middot; Sports
+          </p>
+        </div>
+      </div>
+
+      {/* Desktop full-height architectural theatre box-office engraving */}
+      <div className="hidden lg:flex lg:h-full lg:flex-col lg:justify-between">
+        <div className="relative flex-1 overflow-hidden border border-ink bg-paper-deep/65 p-3">
         <svg
           viewBox="0 0 560 420"
           className="h-full w-full"
@@ -165,6 +213,7 @@ export function AuthSpecimen() {
         <p className="font-mono text-xs uppercase tracking-[0.1em] text-ink-soft">
           Concerts &middot; Theatre &middot; Conferences &middot; Sports
         </p>
+      </div>
       </div>
     </aside>
   );
