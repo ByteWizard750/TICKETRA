@@ -2,6 +2,10 @@
 
 > **Full-Stack Event Ticket Booking System & Editorial Operations Platform**
 
+- **Live App (Vercel):** https://ticketra-kappa.vercel.app
+- **Live API & Swagger Docs (Render):** https://ticketra-v8ht.onrender.com/api/docs *(Health: https://ticketra-v8ht.onrender.com/api/health — Render free tier may take ~30–50s on initial cold start)*
+- **Demo Accounts:** Admin `admin@ticketra.local` / `ChangeMeAdmin123!` · User `asha@example.com` / `Password123!`
+
 Built with **NestJS 11**, **TypeScript**, **Prisma 7** (`@prisma/adapter-pg`), **PostgreSQL 16**, **React 19**, **Vite 8**, **React Router 7**, **TanStack Query 5**, and **Tailwind CSS 4** in a **Modular Monolith** architecture.
 
 ---
