@@ -32,7 +32,7 @@ flowchart LR
 | `auth/` | Registration, login, `bcryptjs` password hashing, JWT issuance/verification, `GET /api/auth/me`, `JwtAuthGuard` (global), `RolesGuard` (`USER`, `ADMIN`). |
 | `events/` | Admin CRUD (`POST`, `PUT`, `DELETE`, `POST /:id/add-seats`), authenticated listing/search/detail (`GET /events`, `GET /events/search`, `GET /events/:id`), soft delete (`deletedAt`), active-booking deletion guard (`EVENT_HAS_ACTIVE_BOOKINGS`). |
 | `bookings/` | Transactional ticket reservation (`POST /events/:id/book`), user ledger (`GET /bookings/me`), atomic cancellation (`POST /bookings/:id/cancel`), historical price snapshots, `Idempotency-Key` handling (`bookings_user_idem_uq`). |
-| `audit/` | Reusable `AuditService` writing immutable `AuditLog` entries inside the same database transaction as business mutations; `ADMIN`-only query endpoint (`GET /audit-logs`). |
+| `audit/` | Reusable `AuditService` writing immutable `AuditLog` entries inside the same database transaction as business mutations (enforced append-only in PostgreSQL by the `audit_logs_append_only` trigger); `ADMIN`-only query endpoint (`GET /audit-logs`). |
 | `health/` | Public `GET /api/health` endpoint verifying application and database readiness. |
 
 ---
@@ -54,12 +54,12 @@ sequenceDiagram
   S->>S: Validate key format [A-Za-z0-9_-]{8,128} & SHA-256 fingerprint
   S->>DB: Lookup (userId, idempotencyKey)
   alt Existing idempotency record found
-    S-->>C: Compare fingerprint -> 201 replay (Idempotency-Replayed: true) OR 409 Conflict
+    S-->>C: Compare fingerprint -> 201 replay (Idempotency-Replayed: true) OR 422 IDEMPOTENCY_KEY_REUSED
   else New key
     S->>DB: BEGIN TRANSACTION
     S->>DB: Atomic UPDATE events SET seats_available = seats_available - tickets WHERE id = :id AND deleted_at IS NULL AND date_time > now AND seats_available >= tickets
     alt 0 rows updated
-      S->>DB: ROLLBACK -> 404 EVENT_NOT_FOUND / 400 EVENT_ALREADY_STARTED / 409 SEATS_UNAVAILABLE
+      S->>DB: ROLLBACK -> 404 EVENT_NOT_FOUND / 409 EVENT_ALREADY_STARTED / 409 SEATS_UNAVAILABLE
     else Seats decremented
       S->>DB: INSERT INTO bookings (snapshot ticketPrice, totalPrice, idempotencyKey, requestFingerprint)
       S->>DB: INSERT INTO audit_logs (BOOKING_CREATED)

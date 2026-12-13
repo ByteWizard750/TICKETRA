@@ -30,7 +30,7 @@ All endpoints except `GET /api/health`, `POST /api/auth/register`, and `POST /ap
 | `POST` | `/api/events` | `ADMIN` | Create event (`code`, `name`, `venue`, `category`, `dateTime`, `ticketPrice`, `seatsAvailable`). |
 | `PUT` | `/api/events/:id` | `ADMIN` | Update event metadata (`code`, `name`, `venue`, `category`, `dateTime`, `ticketPrice`). |
 | `POST` | `/api/events/:id/add-seats` | `ADMIN` | Atomically add seats (`{ seats }`) to both `totalSeats` and `seatsAvailable`. |
-| `DELETE` | `/api/events/:id` | `ADMIN` | Soft-delete event (`deletedAt`); rejected with `409 EVENT_HAS_ACTIVE_BOOKINGS` if confirmed bookings exist. |
+| `DELETE` | `/api/events/:id` | `ADMIN` | Soft-delete event (`deletedAt`); returns `{ id, deletedAt }`. Rejected with `409 EVENT_HAS_ACTIVE_BOOKINGS` if confirmed upcoming bookings exist. |
 
 ### Bookings
 | Method | Path | Access | Headers | Description |
@@ -48,9 +48,11 @@ Tracked audit actions: `EVENT_CREATED`, `EVENT_UPDATED`, `EVENT_SEATS_ADDED`, `E
 
 ---
 
-## 2. Global Error Envelope
+## 2. Response & Global Error Envelopes
 
-All errors are formatted by `GlobalExceptionFilter`:
+Success responses return the resource JSON object or array directly (without an outer `{ data }` wrapper); paginated endpoints return `{ items, meta }`.
+
+All errors are formatted by `GlobalExceptionFilter` (`statusCode`, `code`, `message`, `timestamp`, `path`, `requestId`, and optional `details`):
 
 ```json
 {
@@ -59,11 +61,32 @@ All errors are formatted by `GlobalExceptionFilter`:
   "message": "Not enough seats available",
   "timestamp": "2026-12-13T05:30:00.000Z",
   "path": "/api/events/...",
-  "requestId": "4f29f667-ccd9-4ca1-b9cd-35450d3621cb"
+  "requestId": "4f29f667-ccd9-4ca1-b9cd-35450d3621cb",
+  "details": {
+    "available": 2
+  }
+}
+```
+
+### Validation Errors (`400 BAD_REQUEST`)
+
+DTO validation failures from the global `ValidationPipe` return `code: "BAD_REQUEST"` with `message` as an array of field validation strings:
+
+```json
+{
+  "statusCode": 400,
+  "code": "BAD_REQUEST",
+  "message": [
+    "tickets must not be less than 1",
+    "tickets must be an integer number"
+  ],
+  "timestamp": "2026-12-13T05:30:00.000Z",
+  "path": "/api/events/.../book",
+  "requestId": "8b7a12f0-1d2e-4f10-9a3b-1234567890ab"
 }
 ```
 
 ### Key Domain Error Codes
-- Auth: `EMAIL_ALREADY_EXISTS` (`409`), `INVALID_CREDENTIALS` (`401`), `UNAUTHORIZED` (`401`), `FORBIDDEN` (`403`)
-- Events: `EVENT_NOT_FOUND` (`404`), `EVENT_CODE_EXISTS` (`409`), `EVENT_HAS_ACTIVE_BOOKINGS` (`409`)
-- Bookings & Idempotency: `SEATS_UNAVAILABLE` (`409`), `EVENT_ALREADY_STARTED` (`400`), `BOOKING_NOT_FOUND` (`404`), `BOOKING_ALREADY_CANCELLED` (`409`), `INVALID_IDEMPOTENCY_KEY` (`400`), `IDEMPOTENCY_KEY_CONFLICT` (`422`), `CONFLICT_RETRY` (`409`)
+- Auth & Guards: `EMAIL_ALREADY_EXISTS` (`409`), `INVALID_CREDENTIALS` (`401`), `UNAUTHORIZED` (`401`, missing bearer token), `INVALID_TOKEN` (`401`, invalid or expired JWT), `FORBIDDEN` (`403`)
+- Events: `EVENT_NOT_FOUND` (`404`), `EVENT_CODE_EXISTS` (`409`), `EMPTY_UPDATE` (`400`), `INVALID_PRICE_RANGE` (`400`), `INVALID_DATE_RANGE` (`400`), `EVENT_HAS_ACTIVE_BOOKINGS` (`409`)
+- Bookings & Idempotency: `SEATS_UNAVAILABLE` (`409`, includes `details.available`), `EVENT_ALREADY_STARTED` (`409` on both booking and cancellation), `BOOKING_NOT_FOUND` (`404`), `NOT_BOOKING_OWNER` (`403`), `BOOKING_ALREADY_CANCELLED` (`409`), `INVALID_IDEMPOTENCY_KEY` (`400`), `IDEMPOTENCY_KEY_REUSED` (`422`), `CONFLICT_RETRY` (`409`)

@@ -79,6 +79,24 @@ erDiagram
 | `bookings` | `onDelete: Restrict` on `userId` and `eventId` | Preserves financial/booking history; events use `deleted_at` soft delete instead of hard deletion. |
 | `audit_logs` | `@@index([entityType, entityId, createdAt])`, `@@index([actorId, createdAt])` | Supports fast audit trail filtering in `GET /api/audit-logs`. |
 
+### PostgreSQL `CHECK` Constraints & Immutability Triggers
+
+Enforced directly in PostgreSQL via Prisma SQL migrations (`backend/prisma/migrations/`):
+
+| Table | Constraint / Trigger | Definition |
+| --- | --- | --- |
+| `users` | `users_email_norm_chk` | `email = lower(btrim(email)) AND char_length(email) BETWEEN 3 AND 254` |
+| `events` | `events_code_norm_chk` | `code = upper(btrim(code)) AND char_length(code) BETWEEN 1 AND 32` |
+| `events` | `events_text_chk` | `char_length(btrim(name)) > 0 AND char_length(btrim(venue)) > 0` |
+| `events` | `events_price_chk` | `ticket_price >= 0` |
+| `events` | `events_seats_chk` | `total_seats BETWEEN 0 AND 1000000 AND seats_available BETWEEN 0 AND total_seats` |
+| `bookings` | `bookings_tickets_chk` | `tickets BETWEEN 1 AND 1000000` |
+| `bookings` | `bookings_price_chk` | `ticket_price >= 0 AND total_price = ticket_price * tickets` |
+| `bookings` | `bookings_cancel_chk` | `(status = 'CANCELLED') = (cancelled_at IS NOT NULL)` |
+| `bookings` | `bookings_idem_pair_chk` | `(idempotency_key IS NULL) = (request_fingerprint IS NULL)` |
+| `bookings` | `bookings_idem_len_chk` | `idempotency_key IS NULL OR char_length(idempotency_key) BETWEEN 8 AND 128` |
+| `audit_logs` | `audit_logs_append_only` (`BEFORE UPDATE OR DELETE`) | Executes `audit_logs_immutable()`, raising an exception to make audit rows strictly append-only. |
+
 ---
 
 ## 3. Migrations & Seeding Commands
