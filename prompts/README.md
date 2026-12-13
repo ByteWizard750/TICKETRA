@@ -1,43 +1,42 @@
 # AI Conversation Histories & Traceability (`prompts/`)
 
-This directory preserves the original, unedited AI conversation histories used during the development of **TICKETRA**, alongside an honest inventory of any external AI conversations whose original exports are not yet present in the repository.
+This directory preserves the available raw Antigravity conversation export and documents its exact scope, derived reading aid, and missing conversation coverage.
 
 ---
 
-## 1. Preserved Original Histories
+## 1. Preserved Exports & Reading Aids
 
-| File | Tool | Scope | Format | Status |
-| --- | --- | --- | --- | --- |
-| [`antigravity/01-complete-session.md`](antigravity/01-complete-session.md) | Antigravity | Complete session (`M0` – `M8.1`, 46 user prompts, all AI responses, corrections, and tool-error events) | Chronological Markdown | Complete & Verbatim |
-| [`antigravity/01-complete-session.jsonl`](antigravity/01-complete-session.jsonl) | Antigravity | Raw full-fidelity transcript log (`Conversation ID: 08c6d16d-e1a2-4ce0-9818-42d13801a8dd`) | JSON Lines | Complete & Verbatim |
+| File | Role | Exact Scope & Record Counts | Status |
+| --- | --- | --- | --- |
+| [`antigravity/01-complete-session.jsonl`](antigravity/01-complete-session.jsonl) | **Authoritative Raw Export** | `1,877` JSONL records (`46` `USER_INPUT` across `45` unique `step_index` values with Step `1663` duplicated; `571` `PLANNER_RESPONSE`; `1,149` `GENERIC`; `90` `SYSTEM_MESSAGE`; `19` `ERROR_MESSAGE`; `2` `CHECKPOINT`). Ends at Step `1869` (`2026-12-13T06:05:55Z`, during M8.1). | Unmodified raw snapshot (`M0` – mid-`M8.1`) |
+| [`antigravity/01-complete-session.md`](antigravity/01-complete-session.md) | **Non-Authoritative Reading Aid** | Converted Markdown containing `46` `USER_INPUT` entries (`45` unique steps), `107` text-bearing `PLANNER_RESPONSE` entries, and `19` `ERROR_MESSAGE` blocks. Omits `1,149` `GENERIC` tool outputs, `90` `SYSTEM_MESSAGE` records, tool-call-only planner turns, and `2` `CHECKPOINT` records. | Derived reading aid only |
 
 ---
 
 ## 2. Milestone-to-AI Traceability
 
-| Milestone | Human Direction & Verification | AI Assistance Involved |
+| Milestone | Human Direction & Review | AI Assistance Involved |
 | --- | --- | --- |
-| **M0 – Foundation** | Chose frozen stack, NestJS modular monolith, Prisma 7 `@prisma/adapter-pg`, PostgreSQL 16, Vite/React 19; reviewed setup & health checks. | Antigravity (scaffolding, Docker/Prisma/Vitest/Jest wiring, TDD commits). |
-| **M1 – Authentication** | Specified JWT, bcrypt, `USER`/`ADMIN` RBAC, and server-side guard rules; verified protected routes against PostgreSQL. | Antigravity (DTOs, guards, auth module, integration tests). |
-| **M2 – Event Management & Search** | Enforced event uniqueness, search filters, pagination, and auth on all event endpoints. | Antigravity (CRUD, Prisma queries, pagination, E2E specs). |
-| **M3 – Booking Engine** | Enforced row-level locking, price snapshots, pre-event cancellation, and real-PostgreSQL concurrency tests. | Antigravity (atomic SQL updates, deadlock-free lock order, concurrency tests). |
-| **M4 – Idempotency** | Required DB-backed `(user_id, idempotency_key)` uniqueness and payload conflict rejection. | Antigravity (SHA-256 fingerprinting, replay header, idempotency E2E tests). |
-| **M5 – Audit Logging** | Required immutable transactional `AuditLog` snapshots and `ADMIN`-only access. | Antigravity (`AuditService`, interceptor/transaction hooks, rollback tests). |
-| **M6 – User Frontend** | Rejected generic UI drafts; selected *The Programme* / *The Illustrated Programme* direction, INR formatting, `TICKETRA` branding, and ticket stub UX. | Claude (design specs & execution briefs); Antigravity (M6.0–M6.7 implementation, Vitest/RTL, Playwright QA). |
-| **M7 – Admin Frontend & M7.5 QA** | Reviewed live screens, requested illustrated box-office & category playbills, approved M7.5 audit fixes and mobile auth crest. | Antigravity (M7.0–M7.4 admin UI, SVG playbill/engraving pass, M7.5 bug fixes & coverage). |
-| **M8 – Documentation & Transparency** | Directed documentation structure, honest attribution, and human-led disclosure. | Antigravity (`README.md`, `docs/*.md`, verbatim transcript export). |
+| **M0 – Foundation** | Selected frozen stack (`NestJS 11`, `Prisma 7`, `PostgreSQL 16`, `React 19`, `Vite 8`, `Tailwind 4`) and enforced TDD milestone gates. | Antigravity drafted project scaffolding, Docker/Prisma/test configs, and initial code/tests. |
+| **M1 – Authentication** | Specified JWT, `bcryptjs`, `USER`/`ADMIN` RBAC rules, and verified protected routes. | Antigravity implemented auth module, DTOs, guards, and auth integration tests. |
+| **M2 – Event Management & Search** | Required unique event codes, search filters, pagination, and auth on all event routes. | Antigravity implemented CRUD, Prisma queries, pagination, and event E2E tests. |
+| **M3 – Booking Engine** | Required row-level locking, price snapshots, pre-event cancellation, and real-PostgreSQL concurrency tests. | Antigravity designed and implemented atomic SQL updates, CTE cancellation, and concurrency tests. |
+| **M4 – Idempotency** | Required DB-backed `(user_id, idempotency_key)` uniqueness and payload conflict rejection. | Antigravity implemented SHA-256 fingerprinting, replay headers, and idempotency E2E tests. |
+| **M5 – Audit Logging** | Required immutable transactional `AuditLog` snapshots and `ADMIN`-only access. | Antigravity implemented `AuditService`, append-only SQL trigger, and rollback/audit tests. |
+| **M6 – User Frontend** | Rejected generic UI drafts, enforced `TICKETRA` branding, and directed *The Programme* / *The Illustrated Programme* direction. | Claude produced design specifications and M6/M7 execution briefs; Antigravity implemented M6.0–M6.7 UI, Vitest suites, and QA checks. |
+| **M7 – Admin Frontend & M7.5 QA** | Reviewed live screens, requested vintage playbill/box-office illustrations and mobile crest, approved M7.5 fixes. | Antigravity implemented M7.0–M7.4 admin UI, SVG playbill/engraving pass, and M7.5 bug fixes/tests. |
+| **M8 – Documentation & Final Audits** | Directed transparent AI disclosure, concurrency/doc audits, and `test:e2e` fix. | Antigravity drafted `README.md`/`docs/*.md`, fixed `jest-e2e.json`, added concurrency tests, and exported the M0–M8.1 snapshot. |
 
 ---
 
-## 3. Missing Original Histories (Inventory)
+## 3. Missing Conversation Coverage (Requires Fresh Export)
 
-The following external AI conversations occurred outside the Antigravity workspace and their original chat exports are **not** currently present on disk:
+The following conversation histories are **not** completely captured in `prompts/`:
 
-1. **Claude — *The Programme* Visual Design Exploration & HTML/PNG UI Template**
-   - **Evidence in workflow:** User-supplied reference artifacts (`The Programme - Event Booking UI Template.html`, `The Programme - Event Booking UI Template-png/*.png`) used to guide M6 design direction.
-   - **Missing:** Original Claude chat transcript (prompts, iterations, and responses).
-2. **Claude — Backend M0–M5 Audit Review & M6/M7 Execution Briefs**
-   - **Evidence in workflow:** User-supplied PDF briefs (`The Programme Design Refinement, Backend Audit and M6 M7 Plan.pdf`, `The Programme M6 Frontend Execution Brief.pdf`) provided in M6.
-   - **Missing:** Original Claude chat transcript(s) that produced those briefs.
-
-> **Action Required Before Final Submission (if required by evaluator):** Export the original Claude conversation logs (Markdown/JSON) and place them under `prompts/claude/` without editing or summarizing. No synthetic transcripts have been created in their place.
+1. **Antigravity Post-M8.1 Work (`M8.2` onward):**
+   - `01-complete-session.jsonl` ends at Step `1869` (`2026-12-13T06:05:55Z`, during M8.1) and therefore omits M8.2 fresh-clone verification, M8.3 submission audit, documentation discrepancy fixes, `jest-e2e.json` fix, concurrency test strengthening, and this audit.
+   - **To include:** Export a fresh copy of `transcript_full.jsonl` from Antigravity after the final turn.
+2. **External Claude Conversations:**
+   - **Claude — *The Programme* Visual Design Exploration & HTML/PNG UI Template** (referenced by user-supplied HTML/PNG files).
+   - **Claude — Backend Audit Review & M6/M7 Execution Briefs** (referenced by user-supplied PDFs).
+   - **To include:** Export the original Claude chat transcripts (Markdown/JSON) and place them under `prompts/claude/` without summarizing or reconstructing them.

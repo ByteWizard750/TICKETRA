@@ -1,7 +1,8 @@
-# Antigravity Complete Session Transcript (M0 – M8.1)
+# Antigravity Session Reading Aid (M0 – M8.1 Snapshot)
 
-Verbatim chronological export from `.system_generated/logs/transcript_full.jsonl` (Conversation ID `08c6d16d-e1a2-4ce0-9818-42d13801a8dd`).
-Preserves all 46 original user prompts, AI responses, corrections, failed attempts, and error events without omission or fabrication.
+> **Non-Authoritative Converted Reading Aid:** This Markdown file is a derived reading aid generated from [`01-complete-session.jsonl`](01-complete-session.jsonl) (`1,877` total JSONL records). It renders only `46` `USER_INPUT` entries (`45` unique `step_index` values; Step `1663` appears twice), `107` text-bearing `PLANNER_RESPONSE` entries, and `19` `ERROR_MESSAGE` entries. Tool-call-only `PLANNER_RESPONSE` entries, `1,149` `GENERIC` tool outputs, `90` `SYSTEM_MESSAGE` records, and `2` `CHECKPOINT` records are omitted here and remain in the raw JSONL file.
+>
+> **Coverage Boundary:** This export ends at Step `1869` (`2026-12-13T06:05:55Z`, during M8.1) and does not include M8.2 or later work.
 
 ---
 ## [Step 0] USER (2026-12-12T06:39:01Z)
