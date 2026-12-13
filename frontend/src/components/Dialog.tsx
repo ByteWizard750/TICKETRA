@@ -67,7 +67,7 @@ export function Dialog({
           type="button"
           onClick={onClose}
           aria-label="Close dialog"
-          className="min-h-[44px] min-w-[44px] px-2 font-mono text-xs uppercase tracking-[0.12em] text-ink-soft hover:text-ink"
+          className="min-h-[44px] min-w-[44px] shrink-0 whitespace-nowrap px-2 font-mono text-xs uppercase tracking-[0.12em] text-ink-soft hover:text-ink"
         >
           Close &times;
         </button>

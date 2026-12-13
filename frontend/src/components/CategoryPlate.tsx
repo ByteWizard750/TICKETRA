@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import type { EventCategory } from '../lib/api/types';
 import { plateParams } from '../lib/plate';
 
@@ -47,7 +48,8 @@ export function CategoryPlate({
         : Math.max(0, Math.min(1, 1 - seatsAvailable / totalSeats))
       : 0.35;
 
-  const uid = code.replace(/[^a-zA-Z0-9_-]/g, '');
+  const reactId = useId();
+  const uid = `${code.replace(/[^a-zA-Z0-9_-]/g, '')}-${reactId.replace(/[^a-zA-Z0-9_-]/g, '')}`;
   const dateParts = formatPlateDate(dateTime);
   const shiftX = ((cx - 50) / 50) * 10;
   const shiftY = ((cy - 50) / 50) * 6;

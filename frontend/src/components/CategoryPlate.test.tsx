@@ -40,7 +40,7 @@ describe('CategoryPlate', () => {
     expect(container.textContent).not.toContain('CONCERT PLAYBILL');
   });
 
-  it('produces deterministic artwork for the same event code across renders', () => {
+  it('produces deterministic artwork with unique pattern IDs for the same event code', () => {
     const first = render(
       <CategoryPlate code="PRG-RAGA-01" category="CONCERT" seatsAvailable={10} totalSeats={100} />,
     );
@@ -48,6 +48,13 @@ describe('CategoryPlate', () => {
       <CategoryPlate code="PRG-RAGA-01" category="CONCERT" seatsAvailable={10} totalSeats={100} />,
     );
 
-    expect(first.container.innerHTML).toBe(second.container.innerHTML);
+    const p1 = first.container.querySelector('pattern')?.id;
+    const p2 = second.container.querySelector('pattern')?.id;
+    expect(p1).toBeTruthy();
+    expect(p2).toBeTruthy();
+    expect(p1).not.toBe(p2);
+
+    const normalize = (html: string) => html.replace(/plate-hatch-PRG-RAGA-01-[^"')]+/g, 'plate-hatch');
+    expect(normalize(first.container.innerHTML)).toBe(normalize(second.container.innerHTML));
   });
 });
