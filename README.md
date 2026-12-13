@@ -85,7 +85,11 @@ TICKETRA/
 │   ├── ARCHITECTURE.md              # Deep dive: modular monolith, concurrency, idempotency, UI tokens
 │   ├── DATABASE.md                  # ERD, constraints, indexes, migration & seed commands
 │   ├── API.md                       # Endpoint contracts, headers, error envelope & domain codes
-│   └── TESTING.md                   # TDD suites, verified counts, Playwright QA notes
+│   ├── TESTING.md                   # Automated suites, fresh-clone reproducibility, QA notes
+│   └── ENGINEERING_DECISIONS.md     # Architectural decisions & human vs. AI attribution
+├── prompts/
+│   ├── README.md                    # Prompt traceability, model disclosure & coverage gaps
+│   └── antigravity/                 # Raw JSONL snapshot (M0–mid-M8.1) & Markdown reading aid
 ├── scripts/
 │   └── seed-demo.mjs                # Idempotent demo data seeder (8 events + sample booking)
 ├── docker-compose.yml               # PostgreSQL 16 service
@@ -97,6 +101,8 @@ For detailed technical documentation, see:
 - [Database Schema & Constraints](docs/DATABASE.md)
 - [API Contracts & Error Codes](docs/API.md)
 - [Testing & Verification Guide](docs/TESTING.md)
+- [Engineering Decisions](docs/ENGINEERING_DECISIONS.md)
+- [AI Conversation Histories & Traceability](prompts/README.md)
 
 ---
 
@@ -189,27 +195,40 @@ Copy `.env.example` to `.env` at the repository root before starting the stack:
 
 ```bash
 # Backend (from backend/ with PostgreSQL running)
-npm test              # Jest unit + PostgreSQL integration/concurrency/idempotency suites
-npm run test:e2e      # Jest PostgreSQL E2E suites (8 suites / 67 tests)
+npm test              # Jest unit + PostgreSQL integration/concurrency/idempotency suites (10 suites / 75 tests)
+npm run test:e2e      # Jest PostgreSQL E2E suites (8 suites / 70 tests)
 npm run build         # NestJS TypeScript build
 
 # Frontend (from frontend/)
 npm run lint          # ESLint
-npm test -- --run     # Vitest + React Testing Library + jsdom
+npm test -- --run     # Vitest + React Testing Library + jsdom (28 files / 78 tests)
 npm run test:cov      # Vitest with V8 coverage
 npm run build         # TypeScript (tsc -b) + Vite 8 production build
 ```
 
 ### Verified Results
 
-- **Backend (`cd backend && npm test` / `npm run test:e2e`)**: `npm test` **10 test suites / 72 tests passed**; `npm run test:e2e` **8 test suites / 67 tests passed** (`foundation`, `auth`, `auth-rbac`, `events`, `bookings`, `bookings-concurrency`, `idempotency`, `audit`, `roles.guard`, `env.validation`).
+- **Backend (`cd backend && npm test` / `npm run test:e2e`)**: `npm test` **10 test suites / 75 tests passed**; `npm run test:e2e` **8 test suites / 70 tests passed** (`foundation`, `auth`, `auth-rbac`, `events`, `bookings`, `bookings-concurrency`, `idempotency`, `audit`, `roles.guard`, `env.validation`).
 - **Frontend (`cd frontend && npm run lint && npm test -- --run && npm run build`)**: ESLint clean, **28 test files / 78 tests passed**, `tsc -b && vite build` passed.
 - **Fresh-Clone Reproducibility (M8.2)**: Verified from a clean `git clone` against an isolated PostgreSQL 16 scratch database (`npm ci`, 5 Prisma migrations, `seed:admin`, `seed-demo.mjs`, full backend & frontend test/build gates, and live API + Playwright E2E flows with **0 errors**).
-- **Playwright QA (`1280px` desktop & `390px` mobile)**: Verified login, registration, event browsing/filtering, detail reservation, perforated admission stub, My Bookings cancellation, Admin event management, URL Back/Forward search sync, and Audit Log pagination with **0 console errors**, **0 page errors**, and **0 horizontal overflow**.
+- **Live Playwright QA (`1280px` desktop & `390px` mobile)**: Verified unauthenticated visitor, regular user, and admin workflows (registration, login, browsing, filtering, empty search state, detail reservation, perforated admission stub, My Bookings cancellation, Admin event management, Audit Log) with **0 uncaught page errors** and **0 horizontal overflow**.
 
 ---
 
-## 7. Visual Walkthrough — *The Illustrated Programme*
+## 7. Reviewer Walkthrough
+
+To inspect TICKETRA's core engineering guarantees directly in code and tests:
+
+1. **Booking Implementation & Price Snapshots:** Inspect `executeBookTransaction` and `cancelBooking` in [backend/src/bookings/bookings.service.ts](backend/src/bookings/bookings.service.ts) for the atomic `UPDATE events ... WHERE seats_available >= tickets RETURNING ticket_price` reservation, single-statement CTE cancellation, and deadlock-free lock ordering.
+2. **Concurrency Tests:** Inspect [backend/test/bookings-concurrency.e2e-spec.ts](backend/test/bookings-concurrency.e2e-spec.ts) and run `cd backend && npm run test:e2e -- bookings-concurrency` against PostgreSQL (covers 20-request oversell prevention, 2-request last-seat race, 10-request duplicate cancellation guard, concurrent cancel + book, booking vs. `softDelete`, booking vs. `add-seats`, and locked price snapshots).
+3. **Idempotency Implementation:** Inspect `bookTickets` / `resolveIdempotent` in [backend/src/bookings/bookings.service.ts](backend/src/bookings/bookings.service.ts), client key lifecycle in [frontend/src/lib/idempotency.ts](frontend/src/lib/idempotency.ts), and PostgreSQL tests in [backend/test/idempotency.e2e-spec.ts](backend/test/idempotency.e2e-spec.ts) (`Idempotency-Replayed: true`, `422 IDEMPOTENCY_KEY_REUSED`, and winner-took-last-seat recovery).
+4. **Database Constraints & Migrations:** Inspect [backend/prisma/schema.prisma](backend/prisma/schema.prisma) and `backend/prisma/migrations/*/migration.sql` for `UNIQUE` constraints (`users_email_uq`, `events_code_uq`, `bookings_user_idem_uq`), `CHECK` constraints, and foreign-key `RESTRICT` rules.
+5. **Audit Logging & Immutability:** Inspect [backend/src/audit/audit.service.ts](backend/src/audit/audit.service.ts), the PL/pgSQL `audit_logs_append_only` trigger in [20261212085309_m5_audit_logs/migration.sql](backend/prisma/migrations/20261212085309_m5_audit_logs/migration.sql), and [backend/test/audit.e2e-spec.ts](backend/test/audit.e2e-spec.ts).
+6. **Final Running Application:** Start PostgreSQL (`docker compose up -d`), backend (`cd backend && npm run start:dev`), frontend (`cd frontend && npm run dev`), seed demo data (`node scripts/seed-demo.mjs`), and open `http://localhost:5173` locally.
+
+---
+
+## 8. Visual Walkthrough — *The Illustrated Programme*
 
 ### Box Office Sign-In (`/login`) — Architectural Proscenium Engraving
 Desktop pairs the sign-in broadsheet with an original fine-line theatre box-office engraving; mobile/tablet renders a compact architectural pediment crest below the form.
@@ -246,14 +265,14 @@ Role-gated (`ADMIN` only) event ledger with `Create`, `Edit`, `Add Seats`, `Hist
 
 ---
 
-## 8. Known Limitations & Future Improvements
+## 9. Known Limitations & Future Improvements
 
 - **Upcoming-Only Event Listing API**: `GET /api/events` and `GET /api/events/search` return upcoming non-deleted events; past or deleted events remain traceable in `GET /api/bookings/me` and `GET /api/audit-logs`.
 - **Future Improvements**: Admin view toggle for past/archived events, downloadable PDF/wallet tickets alongside the printable admission stub, and rate limiting on authentication endpoints.
 
 ---
 
-## 9. My AI Usage
+## 10. My AI Usage
 
 This project was built through human-directed AI-assisted engineering using **Claude** (planning/design specifications) and **Antigravity** (running model `gemini-4-hydrogen-medium` for implementation, testing, and documentation). Below is a transparent breakdown of responsibilities, workflow mechanics, and export limitations.
 

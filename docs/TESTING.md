@@ -10,13 +10,13 @@ Run from `backend/` (requires PostgreSQL 16 running, e.g. `docker compose up -d`
 
 ```bash
 cd backend
-npm test          # Runs all unit + PostgreSQL integration/e2e suites (10 suites / 72 tests)
-npm run test:e2e  # Runs the PostgreSQL e2e suites via test/jest-e2e.json (8 suites / 67 tests)
+npm test          # Runs all unit + PostgreSQL integration/e2e suites (10 suites / 75 tests)
+npm run test:e2e  # Runs the PostgreSQL e2e suites via test/jest-e2e.json (8 suites / 70 tests)
 npm run test:cov  # Same suites with coverage report
 npm run build     # NestJS TypeScript build verification
 ```
 
-### Verified Suites (`10 suites / 72 tests passed`)
+### Verified Suites (`10 suites / 75 tests passed`)
 - `src/config/env.validation.spec.ts` — Environment schema validation.
 - `src/auth/guards/roles.guard.spec.ts` — Role-based access guard unit tests.
 - `test/foundation.e2e-spec.ts` — Health check, request ID middleware, global validation & error envelope.
